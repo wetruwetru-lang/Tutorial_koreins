@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HANGUL.PRO — от первой буквы до слов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a1310;
+  --bg-panel:#101c18;
+  --bg-panel-2:#152620;
+  --border:#213a32;
+  --border-soft:#182c26;
+  --jade:#2fb894;
+  --jade-bright:#5fe0bd;
+  --jade-glow:rgba(95,224,189,.35);
+  --coral:#ff8a65;
+  --coral-bright:#ffab8a;
+  --text-1:#eaf5f1;
+  --text-2:#8fb0a6;
+  --text-3:#587268;
+  --ok:#5fe0bd;
+  --err:#ff6b7a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text-1);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.disp{font-family:'Unbounded',sans-serif}
+.kr{font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--jade-bright)}
+button{cursor:pointer}
+
+.topbar{position:sticky;top:0;z-index:50;background:rgba(10,19,16,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--border-soft)}
+.topbar-in{max-width:920px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Unbounded';font-weight:600;font-size:16px;letter-spacing:.02em}
+.logo .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(160deg,var(--jade-bright),var(--jade));display:flex;align-items:center;justify-content:center;font-family:'Noto Sans KR';font-weight:900;color:#06120e;font-size:15px}
+.tabs{display:flex;gap:4px;background:var(--bg-panel);border:1px solid var(--border-soft);border-radius:10px;padding:4px;flex-wrap:wrap}
+.tab-btn{border:none;background:transparent;color:var(--text-2);font-family:'Inter';font-weight:500;font-size:13px;padding:8px 14px;border-radius:7px;transition:.15s}
+.tab-btn:hover{color:var(--text-1)}
+.tab-btn.active{background:var(--jade);color:#06120e}
+
+.hero{padding:52px 0 24px;text-align:center}
+.eyebrow{display:inline-block;font-family:'Inter';font-weight:600;font-size:12px;color:var(--jade-bright);letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--border);padding:5px 12px;border-radius:99px;margin-bottom:20px}
+.hero h1{font-size:36px;line-height:1.15;margin:0 0 14px;font-weight:600}
+.hero h1 span{color:var(--jade-bright)}
+.hero p{color:var(--text-2);font-size:15.5px;max-width:520px;margin:0 auto 28px;line-height:1.6}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{font-family:'Inter';font-weight:600;font-size:14px;border-radius:10px;padding:12px 22px;border:1px solid var(--border);background:var(--bg-panel);color:var(--text-1);transition:.15s}
+.btn:hover{border-color:var(--jade-bright);background:var(--bg-panel-2)}
+.btn.primary{background:var(--jade);border-color:var(--jade);color:#06120e}
+.btn.primary:hover{background:var(--jade-bright)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{padding:8px 14px;font-size:13px;border-radius:8px}
+
+.card{background:var(--bg-panel);border:1px solid var(--border);border-radius:16px;padding:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+@media(max-width:720px){.grid3{grid-template-columns:1fr}}
+.stat-card{text-align:center}
+.stat-card .num{font-family:'Unbounded';font-size:24px;color:var(--jade-bright)}
+.stat-card .lbl{font-size:12px;color:var(--text-2);margin-top:4px}
+
+.jamo-strip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:26px 0}
+.jamo-chip{font-family:'Noto Sans KR';font-weight:700;font-size:18px;background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--jade-bright)}
+
+/* roadmap */
+.roadmap-wrap{overflow-x:auto;padding:8px 4px 14px}
+.roadmap-track{min-width:760px;position:relative;padding:30px 20px 8px}
+.roadmap-line{position:absolute;left:20px;right:20px;top:52px;height:4px;background:var(--border-soft);border-radius:2px}
+.roadmap-fill{position:absolute;left:0;top:0;height:100%;background:linear-gradient(90deg,var(--jade),var(--jade-bright));border-radius:2px;transition:width .4s ease}
+.roadmap-nodes{position:relative;display:flex;justify-content:space-between}
+.rnode{display:flex;flex-direction:column;align-items:center;gap:8px;width:56px;background:none;border:none}
+.rnode .dot{width:40px;height:40px;border-radius:50%;background:var(--bg-panel-2);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Unbounded';font-size:13px;color:var(--text-3);transition:.15s}
+.rnode.done .dot{background:var(--jade);border-color:var(--jade);color:#06120e}
+.rnode.current .dot{border-color:var(--jade-bright);color:var(--jade-bright);box-shadow:0 0 0 4px var(--jade-glow)}
+.rnode.locked .dot{opacity:.5}
+.rnode .stars{font-size:10px;color:var(--coral-bright);height:12px}
+.rlabels{display:flex;justify-content:space-between;margin-top:6px}
+.rlabels span{font-size:9px;color:var(--text-3);width:56px;text-align:center;line-height:1.3}
+
+.mode-switch{display:flex;gap:4px;background:var(--bg-panel);border:1px solid var(--border-soft);border-radius:10px;padding:4px;flex-wrap:wrap;justify-content:center;margin:20px 0}
+
+.q-panel{text-align:center;padding:34px 20px}
+.q-hint{font-size:12px;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+.target-jamo{font-family:'Noto Sans KR';font-size:76px;font-weight:900;color:var(--jade-bright);word-break:break-word;line-height:1.2}
+.target-roman{font-family:'Inter';font-size:26px;font-weight:600;color:var(--text-1);word-break:break-word}
+.target-word{font-family:'Noto Sans KR';font-size:38px;font-weight:700;color:var(--jade-bright);word-break:break-word}
+.speaker-tap{width:96px;height:96px;border-radius:50%;background:var(--bg-panel-2);border:2px solid var(--jade);display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto;color:var(--jade-bright)}
+.speaker-tap:hover{background:var(--jade);color:#06120e}
+
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:520px;margin:26px auto 0}
+.choice-btn{font-family:'Noto Sans KR';font-size:22px;font-weight:700;background:var(--bg-panel-2);border:1.5px solid var(--border);border-radius:12px;padding:16px 10px;color:var(--text-1);transition:.12s}
+.choice-btn.roman{font-family:'Inter';font-size:15px;font-weight:600}
+.choice-btn:hover{border-color:var(--jade-bright)}
+.choice-btn.correct{background:rgba(95,224,189,.18);border-color:var(--ok);color:var(--ok)}
+.choice-btn.wrong{background:rgba(255,107,122,.15);border-color:var(--err);color:var(--err)}
+.choice-btn:disabled{cursor:default}
+
+.feedback{min-height:24px;margin-top:18px;font-weight:600;font-size:14px}
+.feedback.ok{color:var(--ok)}
+.feedback.err{color:var(--err)}
+
+.stats-row{display:flex;justify-content:center;gap:26px;margin-top:24px;flex-wrap:wrap}
+.stats-row .s{text-align:center}
+.stats-row .s b{display:block;font-family:'Unbounded';font-size:18px;color:var(--jade-bright)}
+.stats-row .s span{font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em}
+
+.mistake-bar{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+.mistake-badge{font-size:12px;color:var(--err);background:rgba(255,107,122,.1);border:1px solid rgba(255,107,122,.35);border-radius:999px;padding:5px 12px}
+
+/* games hub */
+.game-card{background:var(--bg-panel);border:1px solid var(--border);border-radius:16px;padding:22px;text-align:left;display:flex;flex-direction:column;gap:10px;color:var(--text-1)}
+.game-card:hover{border-color:var(--jade-bright)}
+.game-card .gi{font-size:30px}
+.game-card h3{margin:0;font-size:16px}
+.game-card p{margin:0;color:var(--text-2);font-size:13px;line-height:1.5}
+.game-card .req{font-size:11px;color:var(--coral-bright);margin-top:auto}
+
+.locked-note{background:rgba(255,138,101,.08);border:1px solid rgba(255,138,101,.3);border-radius:12px;padding:16px 18px;color:var(--coral-bright);font-size:13.5px;text-align:center;margin:20px 0}
+
+/* memory game */
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:520px;margin:24px auto 0}
+@media(max-width:480px){.mem-grid{grid-template-columns:repeat(3,1fr)}}
+.mem-card{aspect-ratio:1/1;background:var(--bg-panel-2);border:1.5px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans KR';font-size:18px;font-weight:700;color:var(--text-1);transition:.15s}
+.mem-card.hidden-face{color:transparent;background:linear-gradient(160deg,var(--bg-panel-2),var(--bg));border-color:var(--border)}
+.mem-card.hidden-face::after{content:'?';color:var(--text-3);font-size:20px}
+.mem-card.matched{border-color:var(--ok);background:rgba(95,224,189,.12);color:var(--ok)}
+.mem-card.wrong-flash{border-color:var(--err)}
+
+/* builder game */
+.builder-palette{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;max-width:520px;margin:16px auto}
+@media(max-width:480px){.builder-palette{grid-template-columns:repeat(5,1fr)}}
+.pal-btn{font-family:'Noto Sans KR';font-size:17px;font-weight:700;background:var(--bg-panel-2);border:1.5px solid var(--border);border-radius:9px;padding:10px 4px;color:var(--text-1)}
+.pal-btn.chosen{border-color:var(--jade-bright);background:var(--jade);color:#06120e}
+.builder-preview{font-family:'Noto Sans KR';font-size:64px;font-weight:900;color:var(--jade-bright);min-height:90px;display:flex;align-items:center;justify-content:center}
+
+.donate-card{background:var(--bg-panel);border:1px solid var(--border);border-radius:16px;padding:22px;margin-top:32px}
+.donate-card h3{margin:0 0 6px;font-size:16px;font-weight:600}
+.donate-card p{color:var(--text-2);font-size:13px;margin:0 0 14px;line-height:1.6}
+.donate-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 0;border-top:1px solid var(--border-soft)}
+.donate-row:first-of-type{border-top:none;padding-top:0}
+.donate-label{font-family:'Inter';font-weight:600;font-size:12px;color:var(--jade-bright);min-width:120px;flex-shrink:0}
+.donate-addr{flex:1;min-width:180px;font-family:monospace;font-size:12px;color:var(--text-1);background:var(--bg);padding:7px 10px;border-radius:6px;border:1px solid var(--border-soft);word-break:break-all}
+.copy-btn{border:1px solid var(--border);background:var(--bg-panel-2);color:var(--text-2);border-radius:8px;padding:7px 13px;font-size:12px;flex-shrink:0;transition:.15s}
+.copy-btn:hover{border-color:var(--jade-bright);color:var(--jade-bright)}
+@media(max-width:640px){.donate-label{min-width:100%}.donate-addr{font-size:11px}}
+
+.section-title{font-size:20px;font-weight:600;margin:34px 0 6px;text-align:center}
+.section-sub{color:var(--text-2);font-size:13.5px;text-align:center;margin:0 0 6px}
+.view{display:none}
+.view.active{display:block}
+.hidden{display:none!important}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-24px);background:var(--jade);color:#06120e;padding:12px 22px;border-radius:12px;font-weight:600;font-size:13px;box-shadow:0 10px 28px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.3s ease;z-index:200;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="logo"><div class="mark">한</div>HANGUL.PRO</div>
+    <div class="tabs">
+      <button class="tab-btn" data-view="home" onclick="goView('home')">Главная</button>
+      <button class="tab-btn" data-view="trainer" onclick="goView('trainer')">Тренажёр</button>
+      <button class="tab-btn" data-view="games" onclick="goView('games')">Игры</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- HOME -->
+  <div class="view" id="view-home">
+    <div class="hero">
+      <span class="eyebrow">12 уровней · метод накопления</span>
+      <h1>Выучи <span class="kr">한글</span> — <span>корейский алфавит</span> — с нуля до слов</h1>
+      <p>От первых согласных до готовых фраз: каждый новый уровень добавляет несколько знаков и постоянно повторяет всё, что выучено раньше — так буквы оседают в памяти навсегда.</p>
+      <div class="hero-cta">
+        <button class="btn primary" onclick="goView('trainer')">Начать заниматься</button>
+        <button class="btn" onclick="goView('games')">Игры на повторение</button>
+      </div>
+    </div>
+    <div class="jamo-strip">
+      <div class="jamo-chip">ㄱ</div><div class="jamo-chip">ㄴ</div><div class="jamo-chip">ㅏ</div><div class="jamo-chip">ㅓ</div><div class="jamo-chip">가</div><div class="jamo-chip">나</div><div class="jamo-chip">한</div><div class="jamo-chip">글</div>
+    </div>
+    <div class="grid3">
+      <div class="card stat-card"><div class="num" id="home-unlocked">1</div><div class="lbl">открытых уровней</div></div>
+      <div class="card stat-card"><div class="num" id="home-streak">0</div><div class="lbl">лучшая серия</div></div>
+      <div class="card stat-card"><div class="num" id="home-solved">0</div><div class="lbl">решено примеров</div></div>
+    </div>
+    <p class="section-sub" style="margin-top:28px;">Как это устроено: 3 режима практики — «Читаю» (видишь букву, угадываешь звук), «Пишу» (видишь звук, угадываешь букву) и «Слушаю» (слышишь произношение, угадываешь букву на слух).</p>
+  </div>
+
+  <!-- TRAINER -->
+  <div class="view" id="view-trainer">
+    <h2 class="section-title" style="margin-top:26px;">Тренажёр хангыля</h2>
+    <p class="section-sub" id="level-caption">Уровень 1 — Первые согласные</p>
+
+    <div class="roadmap-wrap">
+      <div class="roadmap-track">
+        <div class="roadmap-line"><div class="roadmap-fill" id="roadmap-fill"></div></div>
+        <div class="roadmap-nodes" id="roadmap-nodes"></div>
+        <div class="rlabels" id="roadmap-labels"></div>
+      </div>
+    </div>
+
+    <div class="mode-switch">
+      <button class="tab-btn" data-mode="read" onclick="setMode('read')">Читаю</button>
+      <button class="tab-btn" data-mode="write" onclick="setMode('write')">Пишу</button>
+      <button class="tab-btn" data-mode="listen" onclick="setMode('listen')">Слушаю</button>
+    </div>
+
+    <div class="card q-panel">
+      <div class="q-hint" id="q-hint">читаю · первые согласные</div>
+      <div id="q-target"></div>
+      <div class="choices" id="choice-row"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="stats-row">
+      <div class="s"><b id="stat-streak">0</b><span>серия</span></div>
+      <div class="s"><b id="stat-best">0</b><span>рекорд серии</span></div>
+      <div class="s"><b id="stat-acc">—</b><span>точность уровня</span></div>
+    </div>
+    <div class="mistake-bar">
+      <span class="mistake-badge">Ошибок для повтора: <b id="mistake-count">0</b></span>
+      <button class="btn small" onclick="startReview()">Повторить ошибки</button>
+      <button class="btn small" onclick="resetProgress()">Сбросить прогресс</button>
+    </div>
+  </div>
+
+  <!-- GAMES HUB -->
+  <div class="view" id="view-games">
+    <h2 class="section-title" style="margin-top:26px;">Игры на повторение</h2>
+    <p class="section-sub">Все три игры используют только то, что уже открыто в тренажёре — чем больше уровней пройдено, тем интереснее играть.</p>
+    <div class="grid3">
+      <button class="game-card" onclick="startMemoryGame()">
+        <div class="gi">🃏</div>
+        <h3>Найди пару</h3>
+        <p>Переверни карточки и найди пары «буква ↔ произношение». Проверка памяти и внимания.</p>
+        <div class="req">Нужно минимум 4 знака</div>
+      </button>
+      <button class="game-card" onclick="startSpeedGame()">
+        <div class="gi">⚡</div>
+        <h3>Тайм-атака</h3>
+        <p>60 секунд на максимум правильных ответов подряд. Рекорд сохраняется.</p>
+        <div class="req">Нужно минимум 4 знака</div>
+      </button>
+      <button class="game-card" onclick="startBuilderGame()">
+        <div class="gi">🧩</div>
+        <h3>Конструктор слогов</h3>
+        <p>Собери настоящий слог из согласной и гласной по звучанию — как из кубиков.</p>
+        <div class="req">Нужны уровни 1–5</div>
+      </button>
+    </div>
+
+    <!-- Memory game view -->
+    <div id="game-memory" class="hidden">
+      <h2 class="section-title">Найди пару</h2>
+      <p class="section-sub">Ходов: <b id="mem-moves">0</b> · Найдено пар: <b id="mem-found">0</b> / <span id="mem-total">0</span></p>
+      <div class="mem-grid" id="mem-grid"></div>
+      <div style="text-align:center;margin-top:20px;"><button class="btn" onclick="goView('games')">← К играм</button></div>
+    </div>
+
+    <!-- Speed quiz view -->
+    <div id="game-speed" class="hidden">
+      <h2 class="section-title">Тайм-атака</h2>
+      <p class="section-sub">Время: <b id="sq-time">60</b> с · Счёт: <b id="sq-score">0</b> · Рекорд: <b id="sq-best">0</b></p>
+      <div class="card q-panel">
+        <div class="target-jamo kr" id="sq-target"></div>
+        <div class="choices" id="sq-choices"></div>
+      </div>
+      <div id="sq-result" class="hidden" style="text-align:center;margin-top:20px;">
+        <p class="section-sub" id="sq-result-text"></p>
+        <button class="btn primary" onclick="startSpeedGame()">Ещё раз</button>
+        <button class="btn" onclick="goView('games')">← К играм</button>
+      </div>
+    </div>
+
+    <!-- Syllable builder view -->
+    <div id="game-builder" class="hidden">
+      <h2 class="section-title">Конструктор слогов</h2>
+      <p class="section-sub">Раунд <b id="sb-round">1</b> / 10 · Счёт: <b id="sb-score">0</b></p>
+      <div class="card q-panel">
+        <div class="q-hint">собери слог, который звучит как</div>
+        <div class="target-roman" id="sb-target-roman"></div>
+        <div class="builder-preview kr" id="sb-preview">?</div>
+        <p class="section-sub" style="margin:14px 0 4px;">Согласная</p>
+        <div class="builder-palette" id="sb-cho-palette"></div>
+        <p class="section-sub" style="margin:14px 0 4px;">Гласная</p>
+        <div class="builder-palette" id="sb-jung-palette"></div>
+        <button class="btn primary" style="margin-top:16px;" onclick="sbSubmit()">Проверить</button>
+        <div class="feedback" id="sb-feedback"></div>
+      </div>
+      <div style="text-align:center;margin-top:20px;"><button class="btn" onclick="goView('games')">← К играм</button></div>
+    </div>
+  </div>
+
+  <div class="donate-card">
+    <h3>Поддержать проект</h3>
+    <p>Если тренажёр пригодился — можно поддержать разработку донатом.</p>
+    <div class="donate-row">
+      <span class="donate-label">USDT (TRC20)</span>
+      <code class="donate-addr">TVz7UzXv1Kcqf5uKWgHuzCpaHhd6Lvfvv9</code>
+      <button class="copy-btn" data-copy="TVz7UzXv1Kcqf5uKWgHuzCpaHhd6Lvfvv9">Копировать</button>
+    </div>
+    <div class="donate-row">
+      <span class="donate-label">XLM</span>
+      <code class="donate-addr">GAQX5OJRPHUY62MDHOHC7U4XBXMBDQFWNB5XN67BRLNUNJ3TOGAUFU2B</code>
+      <button class="copy-btn" data-copy="GAQX5OJRPHUY62MDHOHC7U4XBXMBDQFWNB5XN67BRLNUNJ3TOGAUFU2B">Копировать</button>
+    </div>
+    <div class="donate-row">
+      <span class="donate-label">DOGE</span>
+      <code class="donate-addr">DQMjjEAuebRrDxCicWhkb2jtUqj4HKdmDK</code>
+      <button class="copy-btn" data-copy="DQMjjEAuebRrDxCicWhkb2jtUqj4HKdmDK">Копировать</button>
+    </div>
+    <div class="donate-row">
+      <span class="donate-label">SHIB (ERC20)</span>
+      <code class="donate-addr">0x50B0b1d72d007Fd0C692b2580cbA152011197CE7</code>
+      <button class="copy-btn" data-copy="0x50B0b1d72d007Fd0C692b2580cbA152011197CE7">Копировать</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== DATA ===================== */
+var ROMANIZATION = {
+  // basic consonants
+  'ㄱ':'g','ㄴ':'n','ㄷ':'d','ㄹ':'r','ㅁ':'m','ㅂ':'b','ㅅ':'s','ㅇ':'ng','ㅈ':'j','ㅊ':'ch','ㅋ':'k','ㅌ':'t','ㅍ':'p','ㅎ':'h',
+  // basic vowels
+  'ㅏ':'a','ㅑ':'ya','ㅓ':'eo','ㅕ':'yeo','ㅗ':'o','ㅛ':'yo','ㅜ':'u','ㅠ':'yu','ㅡ':'eu','ㅣ':'i',
+  // double consonants
+  'ㄲ':'kk','ㄸ':'tt','ㅃ':'pp','ㅆ':'ss','ㅉ':'jj',
+  // compound vowels
+  'ㅐ':'ae','ㅒ':'yae','ㅔ':'e','ㅖ':'ye','ㅘ':'wa','ㅙ':'wae','ㅚ':'oe','ㅝ':'wo','ㅞ':'we','ㅟ':'wi','ㅢ':'ui',
+  // level 9 syllables (consonant + ㅏ)
+  '가':'ga','나':'na','다':'da','라':'ra','마':'ma','바':'ba','사':'sa','아':'a','자':'ja','차':'cha','카':'ka','타':'ta','파':'pa','하':'ha',
+  // level 10 syllables (mixed vowels)
+  '고':'go','누':'nu','디':'di','러':'reo','미':'mi','보':'bo','수':'su','유':'yu','조':'jo','추':'chu','코':'ko','투':'tu',
+  // level 12 words / phrases
+  '안녕하세요':'annyeonghaseyo — привет',
+  '감사합니다':'gamsahamnida — спасибо',
+  '사랑해요':'saranghaeyo — люблю тебя',
+  '미안해요':'mianhaeyo — извините',
+  '네':'ne — да',
+  '아니요':'aniyo — нет',
+  '맛있어요':'masisseoyo — вкусно',
+  '잘 자요':'jal jayo — спокойной ночи',
+  '좋아해요':'joahaeyo — нравится',
+  '화이팅':'hwaiting — удачи!',
+  '안녕히 가세요':'annyeonghi gaseyo — пока (уходящему)',
+  '이름이 뭐예요':'ireumi mwoyeyo — как тебя зовут?'
+};
+
+var LEVELS = [
+  {chars:['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ'], label:'Первые согласные'},
+  {chars:['ㅂ','ㅅ','ㅇ','ㅈ','ㅊ'], label:'Ещё согласные'},
+  {chars:['ㅋ','ㅌ','ㅍ','ㅎ'], label:'Последние согласные'},
+  {chars:['ㅏ','ㅑ','ㅓ','ㅕ','ㅗ'], label:'Первые гласные'},
+  {chars:['ㅛ','ㅜ','ㅠ','ㅡ','ㅣ'], label:'Ещё гласные'},
+  {chars:['ㄲ','ㄸ','ㅃ','ㅆ','ㅉ'], label:'Двойные согласные'},
+  {chars:['ㅐ','ㅒ','ㅔ','ㅖ'], label:'Составные гласные I'},
+  {chars:['ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ','ㅢ'], label:'Составные гласные II'},
+  {chars:['가','나','다','라','마','바','사','아','자','차','카','타','파','하'], label:'Слоги: согласная + ㅏ'},
+  {chars:['고','누','디','러','미','보','수','유','조','추','코','투'], label:'Слоги: смешанные'},
+  {chars:[], label:'Всё вместе'},
+  {chars:['안녕하세요','감사합니다','사랑해요','미안해요','네','아니요','맛있어요','잘 자요','좋아해요','화이팅','안녕히 가세요','이름이 뭐예요'], label:'Слова и фразы'}
+];
+
+var CHOSEONG = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+var JUNGSEONG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+var JONGSEONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function composeHangul(cho, jung, jong){
+  var ci = CHOSEONG.indexOf(cho), vi = JUNGSEONG.indexOf(jung), ji = jong ? JONGSEONG.indexOf(jong) : 0;
+  if(ci<0||vi<0) return null;
+  var code = 0xAC00 + (ci*21 + vi)*28 + (ji<0?0:ji);
+  return String.fromCharCode(code);
+}
+var BASIC_CHO = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+var BASIC_JUNG = ['ㅏ','ㅑ','ㅓ','ㅕ','ㅗ','ㅛ','ㅜ','ㅠ','ㅡ','ㅣ'];
+
+/* ===================== STATE ===================== */
+var currentView = 'home';
+var currentMode = 'read';
+var practiceLevel = 1;
+var unlockedLevel = 1;
+var levelStats = {};
+var mistakes = [];
+var reviewMode = false;
+var streak = 0, bestStreak = 0;
+var sessionCorrect = 0, sessionSolved = 0;
+var curChar = null;
+var listenPlayed = false;
+
+var STORE_KEY = 'hangul-trainer-v1';
+function saveProgress(){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      practiceLevel:practiceLevel, unlockedLevel:unlockedLevel, levelStats:levelStats,
+      mistakes:mistakes, bestStreak:bestStreak, sessionCorrect:sessionCorrect, sessionSolved:sessionSolved
+    }));
+  }catch(e){}
+}
+function loadProgress(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return;
+    var d = JSON.parse(raw);
+    practiceLevel = d.practiceLevel||1; unlockedLevel = d.unlockedLevel||1;
+    levelStats = d.levelStats||{}; mistakes = d.mistakes||[];
+    bestStreak = d.bestStreak||0; sessionCorrect = d.sessionCorrect||0; sessionSolved = d.sessionSolved||0;
+  }catch(e){}
+}
+function resetProgress(){
+  if(!confirm('Сбросить весь прогресс тренажёра?')) return;
+  practiceLevel=1; unlockedLevel=1; levelStats={}; mistakes=[]; streak=0; bestStreak=0; sessionCorrect=0; sessionSolved=0;
+  saveProgress(); nextQuestion(); renderRoadmap(); updateStatsUI(); updateHomeStats();
+}
+
+/* ===================== POOL / LEVEL LOGIC ===================== */
+function pool(){
+  var arr = [];
+  for(var i=0;i<practiceLevel;i++){ arr = arr.concat(LEVELS[i].chars); }
+  return arr;
+}
+function activePool(){ return (reviewMode && mistakes.length) ? mistakes.slice() : pool(); }
+function pickChar(){
+  var p = activePool();
+  if(!p.length) p = pool();
+  return p[Math.floor(Math.random()*p.length)];
+}
+function levelDone(n){
+  var s = levelStats[n];
+  return !!(s && s.attempts>=12 && (s.correct/s.attempts)>=0.8);
+}
+function maybeUnlockNext(){
+  if(practiceLevel===unlockedLevel && unlockedLevel<LEVELS.length && levelDone(practiceLevel)){
+    unlockedLevel++;
+    showToast('Уровень '+unlockedLevel+' открыт! 🎉');
+    saveProgress();
+  }
+}
+function setLevel(n){
+  if(n>unlockedLevel) return;
+  practiceLevel = n; reviewMode = false;
+  document.getElementById('level-caption').textContent = 'Уровень '+n+' — '+LEVELS[n-1].label;
+  renderRoadmap(); nextQuestion();
+}
+function startReview(){
+  if(!mistakes.length){ showToast('Ошибок для повтора пока нет 👍'); return; }
+  reviewMode = true; nextQuestion();
+}
+
+/* ===================== TRAINER CORE ===================== */
+function setMode(m){
+  currentMode = m;
+  document.querySelectorAll('#view-trainer .mode-switch .tab-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.mode===m); });
+  nextQuestion();
+}
+function buildDistractors(correct, count){
+  var levelPool = pool().filter(function(c){ return c!==correct; });
+  var uniq = [];
+  levelPool.forEach(function(c){ if(uniq.indexOf(c)===-1) uniq.push(c); });
+  for(var i=uniq.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=uniq[i]; uniq[i]=uniq[j]; uniq[j]=t; }
+  var out = uniq.slice(0, count);
+  while(out.length<count){
+    var keys = Object.keys(ROMANIZATION);
+    var rc = keys[Math.floor(Math.random()*keys.length)];
+    if(rc!==correct && out.indexOf(rc)===-1) out.push(rc);
+  }
+  return out;
+}
+function speak(text){
+  try{
+    if(!('speechSynthesis' in window)) return false;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR'; u.rate = 0.85;
+    window.speechSynthesis.speak(u);
+    return true;
+  }catch(e){ return false; }
+}
+function nextQuestion(){
+  document.getElementById('feedback').textContent=''; document.getElementById('feedback').className='feedback';
+  var lv = LEVELS[practiceLevel-1];
+  var modeLabel = currentMode==='read' ? 'читаю · ' : (currentMode==='write' ? 'пишу · ' : 'слушаю · ');
+  document.getElementById('q-hint').textContent = modeLabel + (reviewMode ? 'повтор ошибок' : lv.label);
+  curChar = pickChar();
+  listenPlayed = false;
+  var target = document.getElementById('q-target');
+  var isWord = curChar.length>1;
+  var romanFull = ROMANIZATION[curChar]||'';
+
+  if(currentMode==='read'){
+    target.innerHTML = isWord ? '<div class="target-word kr">'+curChar+'</div>' : '<div class="target-jamo kr">'+curChar+'</div>';
+    renderChoices('roman');
+  } else if(currentMode==='write'){
+    target.innerHTML = '<div class="target-roman">'+romanFull+'</div>';
+    renderChoices('kr');
+  } else {
+    target.innerHTML = '<button class="speaker-tap" onclick="replayListen()">🔊</button><p class="section-sub" style="margin-top:12px;">нажми, чтобы услышать</p>';
+    renderChoices('kr');
+    setTimeout(replayListen, 350);
+  }
+}
+function replayListen(){ if(curChar){ speak(curChar); listenPlayed = true; } }
+function renderChoices(kind){
+  var row = document.getElementById('choice-row');
+  var distractors = buildDistractors(curChar, 3);
+  var options = distractors.concat([curChar]);
+  for(var i=options.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=options[i]; options[i]=options[j]; options[j]=t; }
+  row.innerHTML = '';
+  options.forEach(function(opt){
+    var btn = document.createElement('button');
+    if(kind==='roman'){
+      btn.className = 'choice-btn roman';
+      btn.textContent = ROMANIZATION[opt]||opt;
+    } else {
+      btn.className = 'choice-btn kr';
+      btn.textContent = opt;
+    }
+    btn.onclick = function(){ answer(opt, btn); };
+    row.appendChild(btn);
+  });
+}
+function answer(selected, btn){
+  var ok = (selected===curChar);
+  Array.prototype.forEach.call(document.getElementById('choice-row').children, function(b){ b.disabled = true; });
+  markChoiceButtons(btn);
+  var fb = document.getElementById('feedback');
+  if(ok){ fb.textContent = 'Верно!'; fb.className = 'feedback ok'; }
+  else{ fb.textContent = 'Неверно. Было: '+curChar+(ROMANIZATION[curChar]?' ('+ROMANIZATION[curChar]+')':''); fb.className='feedback err'; }
+  registerAnswer(ok);
+  setTimeout(nextQuestion, ok?650:1700);
+}
+function markChoiceButtons(clickedBtn){
+  Array.prototype.forEach.call(document.getElementById('choice-row').children, function(b){
+    var val = b.textContent;
+    var isCorrectVal = (val===curChar) || (val===(ROMANIZATION[curChar]||curChar));
+    if(isCorrectVal) b.classList.add('correct');
+    else if(b===clickedBtn) b.classList.add('wrong');
+  });
+}
+function registerAnswer(ok){
+  sessionSolved++;
+  if(ok) sessionCorrect++;
+  streak = ok ? streak+1 : 0;
+  if(streak>bestStreak) bestStreak = streak;
+  if(!levelStats[practiceLevel]) levelStats[practiceLevel] = {attempts:0, correct:0};
+  levelStats[practiceLevel].attempts++;
+  if(ok) levelStats[practiceLevel].correct++;
+  if(!ok){ if(mistakes.indexOf(curChar)===-1) mistakes.push(curChar); }
+  else if(reviewMode){ var idx = mistakes.indexOf(curChar); if(idx>-1) mistakes.splice(idx,1); }
+  updateStatsUI();
+  maybeUnlockNext();
+  saveProgress();
+}
+function updateStatsUI(){
+  document.getElementById('stat-streak').textContent = streak;
+  document.getElementById('stat-best').textContent = bestStreak;
+  var s = levelStats[practiceLevel];
+  document.getElementById('stat-acc').textContent = (s && s.attempts) ? Math.round(s.correct/s.attempts*100)+'%' : '—';
+  document.getElementById('mistake-count').textContent = mistakes.length;
+  updateHomeStats();
+}
+function updateHomeStats(){
+  document.getElementById('home-unlocked').textContent = unlockedLevel;
+  document.getElementById('home-streak').textContent = bestStreak;
+  document.getElementById('home-solved').textContent = sessionSolved;
+}
+
+/* ===================== ROADMAP ===================== */
+function renderRoadmap(){
+  var nodes = document.getElementById('roadmap-nodes');
+  var labels = document.getElementById('roadmap-labels');
+  nodes.innerHTML = ''; labels.innerHTML = '';
+  LEVELS.forEach(function(lv, i){
+    var n = i+1;
+    var state = n>unlockedLevel ? 'locked' : (n===practiceLevel ? 'current' : (levelDone(n) ? 'done' : ''));
+    var btn = document.createElement('button');
+    btn.className = 'rnode '+state;
+    var stars = levelDone(n) ? '★★★' : (levelStats[n] ? '★' : '');
+    btn.innerHTML = '<div class="dot">'+n+'</div><div class="stars">'+stars+'</div>';
+    btn.title = lv.label;
+    btn.onclick = function(){ setLevel(n); };
+    nodes.appendChild(btn);
+    var lab = document.createElement('span');
+    lab.textContent = lv.label;
+    labels.appendChild(lab);
+  });
+  var pct = ((practiceLevel-1)/(LEVELS.length-1))*100;
+  document.getElementById('roadmap-fill').style.width = pct+'%';
+}
+
+/* ===================== TOAST ===================== */
+function showToast(text){
+  var t = document.getElementById('toast');
+  t.textContent = text; t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+
+/* ===================== VIEW NAV ===================== */
+function goView(v){
+  currentView = v;
+  document.querySelectorAll('.view').forEach(function(el){ el.classList.remove('active'); });
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.topbar .tab-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.view===v); });
+  if(v==='games'){ hideAllGames(); }
+  if(v==='trainer'){ renderRoadmap(); nextQuestion(); }
+  updateHomeStats();
+  window.scrollTo(0,0);
+}
+function hideAllGames(){
+  ['game-memory','game-speed','game-builder'].forEach(function(id){ document.getElementById(id).classList.add('hidden'); });
+  document.querySelectorAll('#view-games .grid3')[0].style.display='';
+}
+function showGame(id){
+  document.querySelectorAll('#view-games .grid3')[0].style.display='none';
+  hideAllGames();
+  document.getElementById(id).classList.remove('hidden');
+}
+
+/* ===================== LEARNED POOL FOR GAMES ===================== */
+function learnedPool(){
+  var arr = [];
+  for(var i=0;i<unlockedLevel;i++){ arr = arr.concat(LEVELS[i].chars); }
+  var uniq = [];
+  arr.forEach(function(c){ if(uniq.indexOf(c)===-1) uniq.push(c); });
+  return uniq;
+}
+
+/* ===================== GAME 1: MEMORY ===================== */
+var mem = {cards:[], flipped:[], matched:0, moves:0, lock:false};
+function startMemoryGame(){
+  var p = learnedPool();
+  if(p.length<4){ showToast('Пройди хотя бы часть уровня 1, чтобы играть'); return; }
+  var n = Math.min(6, p.length);
+  var picked = shuffleArr(p.slice()).slice(0, n);
+  var cards = [];
+  picked.forEach(function(ch, idx){
+    cards.push({pair:idx, face:ch, kind:'kr'});
+    cards.push({pair:idx, face:ROMANIZATION[ch]||ch, kind:'roman'});
+  });
+  mem.cards = shuffleArr(cards);
+  mem.flipped = []; mem.matched = 0; mem.moves = 0; mem.lock = false;
+  document.getElementById('mem-total').textContent = n;
+  document.getElementById('mem-moves').textContent = 0;
+  document.getElementById('mem-found').textContent = 0;
+  renderMemGrid();
+  showGame('game-memory');
+}
+function renderMemGrid(){
+  var grid = document.getElementById('mem-grid');
+  grid.innerHTML = '';
+  mem.cards.forEach(function(c, i){
+    var b = document.createElement('button');
+    b.className = 'mem-card hidden-face '+(c.kind==='kr'?'kr':'');
+    b.dataset.idx = i;
+    b.onclick = function(){ flipMemCard(i); };
+    grid.appendChild(b);
+  });
+}
+function flipMemCard(i){
+  if(mem.lock) return;
+  var card = mem.cards[i];
+  if(card.matched || mem.flipped.indexOf(i)>-1) return;
+  var el = document.querySelectorAll('#mem-grid .mem-card')[i];
+  el.classList.remove('hidden-face');
+  el.textContent = card.face;
+  mem.flipped.push(i);
+  if(mem.flipped.length===2){
+    mem.moves++;
+    document.getElementById('mem-moves').textContent = mem.moves;
+    mem.lock = true;
+    var a = mem.cards[mem.flipped[0]], b = mem.cards[mem.flipped[1]];
+    var els = document.querySelectorAll('#mem-grid .mem-card');
+    if(a.pair===b.pair){
+      a.matched = true; b.matched = true;
+      els[mem.flipped[0]].classList.add('matched');
+      els[mem.flipped[1]].classList.add('matched');
+      mem.matched++;
+      document.getElementById('mem-found').textContent = mem.matched;
+      mem.flipped = []; mem.lock = false;
+      if(mem.matched===mem.cards.length/2){
+        setTimeout(function(){ showToast('Готово! Ходов: '+mem.moves); }, 300);
+      }
+    } else {
+      els[mem.flipped[0]].classList.add('wrong-flash');
+      els[mem.flipped[1]].classList.add('wrong-flash');
+      setTimeout(function(){
+        els[mem.flipped[0]].classList.add('hidden-face');
+        els[mem.flipped[1]].classList.add('hidden-face');
+        els[mem.flipped[0]].classList.remove('wrong-flash');
+        els[mem.flipped[1]].classList.remove('wrong-flash');
+        els[mem.flipped[0]].textContent = '';
+        els[mem.flipped[1]].textContent = '';
+        mem.flipped = []; mem.lock = false;
+      }, 850);
+    }
+  }
+}
+function shuffleArr(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+/* ===================== GAME 2: SPEED QUIZ ===================== */
+var sq = {score:0, time:60, timer:null, target:null, best:0};
+function startSpeedGame(){
+  var p = learnedPool();
+  if(p.length<4){ showToast('Пройди хотя бы часть уровня 1, чтобы играть'); return; }
+  sq.score = 0; sq.time = 60;
+  try{ sq.best = parseInt(localStorage.getItem('hangul-speed-best')||'0'); }catch(e){ sq.best = 0; }
+  document.getElementById('sq-score').textContent = 0;
+  document.getElementById('sq-time').textContent = sq.time;
+  document.getElementById('sq-best').textContent = sq.best;
+  document.getElementById('sq-result').classList.add('hidden');
+  document.getElementById('sq-target').parentElement.style.display='';
+  showGame('game-speed');
+  sqNextQuestion();
+  if(sq.timer) clearInterval(sq.timer);
+  sq.timer = setInterval(function(){
+    sq.time--;
+    document.getElementById('sq-time').textContent = sq.time;
+    if(sq.time<=0) endSpeedGame();
+  }, 1000);
+}
+function sqNextQuestion(){
+  var p = learnedPool();
+  sq.target = p[Math.floor(Math.random()*p.length)];
+  document.getElementById('sq-target').textContent = sq.target;
+  var distractors = p.filter(function(c){ return c!==sq.target; });
+  distractors = shuffleArr(distractors).slice(0,3);
+  var options = shuffleArr(distractors.concat([sq.target]));
+  var row = document.getElementById('sq-choices');
+  row.innerHTML = '';
+  options.forEach(function(opt){
+    var b = document.createElement('button');
+    b.className = 'choice-btn roman';
+    b.textContent = ROMANIZATION[opt]||opt;
+    b.onclick = function(){ sqAnswer(opt===sq.target); };
+    row.appendChild(b);
+  });
+}
+function sqAnswer(ok){
+  if(sq.time<=0) return;
+  if(ok) sq.score++;
+  document.getElementById('sq-score').textContent = sq.score;
+  sqNextQuestion();
+}
+function endSpeedGame(){
+  clearInterval(sq.timer);
+  document.getElementById('sq-target').parentElement.style.display='none';
+  if(sq.score>sq.best){ sq.best = sq.score; try{ localStorage.setItem('hangul-speed-best', String(sq.best)); }catch(e){} }
+  document.getElementById('sq-best').textContent = sq.best;
+  document.getElementById('sq-result').classList.remove('hidden');
+  document.getElementById('sq-result-text').textContent = 'Счёт: '+sq.score+(sq.score>=sq.best?' — новый рекорд! 🎉':'');
+}
+
+/* ===================== GAME 3: SYLLABLE BUILDER ===================== */
+var sb = {round:1, score:0, target:null, cho:null, jung:null};
+function startBuilderGame(){
+  sb.round = 1; sb.score = 0;
+  document.getElementById('sb-score').textContent = 0;
+  showGame('game-builder');
+  sbNextRound();
+}
+function sbNextRound(){
+  document.getElementById('sb-round').textContent = sb.round;
+  sb.cho = null; sb.jung = null;
+  var cho = BASIC_CHO[Math.floor(Math.random()*BASIC_CHO.length)];
+  var jung = BASIC_JUNG[Math.floor(Math.random()*BASIC_JUNG.length)];
+  sb.target = {cho:cho, jung:jung, syll:composeHangul(cho, jung, '')};
+  document.getElementById('sb-target-roman').textContent = (ROMANIZATION[cho]||'')+(ROMANIZATION[jung]||'');
+  document.getElementById('sb-preview').textContent = '?';
+  document.getElementById('sb-feedback').textContent = '';
+  document.getElementById('sb-feedback').className = 'feedback';
+  renderPalette('sb-cho-palette', BASIC_CHO, 'cho');
+  renderPalette('sb-jung-palette', BASIC_JUNG, 'jung');
+}
+function renderPalette(elId, arr, kind){
+  var el = document.getElementById(elId);
+  el.innerHTML = '';
+  arr.forEach(function(ch){
+    var b = document.createElement('button');
+    b.className = 'pal-btn kr';
+    b.textContent = ch;
+    b.onclick = function(){ sbPick(kind, ch, b); };
+    el.appendChild(b);
+  });
+}
+function sbPick(kind, ch, btn){
+  var parentId = kind==='cho' ? 'sb-cho-palette' : 'sb-jung-palette';
+  Array.prototype.forEach.call(document.getElementById(parentId).children, function(b){ b.classList.remove('chosen'); });
+  btn.classList.add('chosen');
+  if(kind==='cho') sb.cho = ch; else sb.jung = ch;
+  updateSbPreview();
+}
+function updateSbPreview(){
+  var prev = document.getElementById('sb-preview');
+  if(sb.cho && sb.jung){ prev.textContent = composeHangul(sb.cho, sb.jung, '') || '?'; }
+  else { prev.textContent = (sb.cho||'')+(sb.jung||'') || '?'; }
+}
+function sbSubmit(){
+  var fb = document.getElementById('sb-feedback');
+  if(!sb.cho || !sb.jung){ fb.textContent = 'Выбери и согласную, и гласную'; fb.className='feedback err'; return; }
+  var ok = (sb.cho===sb.target.cho && sb.jung===sb.target.jung);
+  if(ok){ sb.score++; fb.textContent = 'Верно! '+sb.target.syll; fb.className='feedback ok'; }
+  else{ fb.textContent = 'Неверно. Нужно было: '+sb.target.syll; fb.className='feedback err'; }
+  document.getElementById('sb-score').textContent = sb.score;
+  sb.round++;
+  if(sb.round>10){
+    setTimeout(function(){
+      fb.textContent = 'Игра окончена! Счёт: '+sb.score+' из 10';
+      fb.className = 'feedback ok';
+    }, 900);
+  } else {
+    setTimeout(sbNextRound, 1100);
+  }
+}
+
+/* ===================== DONATE COPY ===================== */
+document.querySelectorAll('[data-copy]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var text = btn.getAttribute('data-copy');
+    var orig = btn.textContent;
+    function done(){ btn.textContent='Скопировано'; setTimeout(function(){ btn.textContent=orig; }, 1500); }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(done); }
+    else { done(); }
+  });
+});
+
+/* ===================== INIT ===================== */
+loadProgress();
+document.getElementById('level-caption').textContent = 'Уровень '+practiceLevel+' — '+LEVELS[practiceLevel-1].label;
+renderRoadmap();
+updateStatsUI();
+goView('home');
+</script>
+</body>
+</html>
