@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HANGUL.PRO — от первой буквы до слов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a1310; --bg-panel:#101c18; --bg-panel-2:#152620;
+  --border:#213a32; --border-soft:#182c26;
+  --jade:#2fb894; --jade-bright:#5fe0bd; --jade-glow:rgba(95,224,189,.35);
+  --coral:#ff8a65; --coral-bright:#ffab8a;
+  --text-1:#eaf5f1; --text-2:#8fb0a6; --text-3:#587268;
+  --ok:#5fe0bd; --err:#ff6b7a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text-1);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.disp{font-family:'Unbounded',sans-serif}
+.kr{font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--jade-bright)}
+button{cursor:pointer;font-family:inherit}
+
+.topbar{position:sticky;top:0;z-index:50;background:rgba(10,19,16,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--border-soft)}
+.topbar-in{max-width:920px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Unbounded';font-weight:600;font-size:16px}
+.logo .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(160deg,var(--jade-bright),var(--jade));display:flex;align-items:center;justify-content:center;font-family:'Noto Sans KR';font-weight:900;color:#06120e;font-size:15px}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;background:var(--bg-panel);border:1px solid var(--border-soft);border-radius:10px;padding:4px;flex-wrap:wrap}
+.tab-btn{border:none;background:transparent;color:var(--text-2);font-weight:500;font-size:13px;padding:8px 13px;border-radius:7px;transition:.15s}
+.tab-btn:hover{color:var(--text-1)}
+.tab-btn.active{background:var(--jade);color:#06120e}
+.lang-switch{display:flex;gap:3px;background:var(--bg-panel);border:1px solid var(--border-soft);border-radius:10px;padding:4px}
+.lang-btn{border:none;background:transparent;color:var(--text-3);font-weight:700;font-size:11px;padding:7px 9px;border-radius:6px;letter-spacing:.03em}
+.lang-btn:hover{color:var(--text-1)}
+.lang-btn.active{background:var(--jade-bright);color:#06120e}
+
+.hero{padding:48px 0 24px;text-align:center}
+.eyebrow{display:inline-block;font-weight:600;font-size:12px;color:var(--jade-bright);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--border);padding:5px 12px;border-radius:99px;margin-bottom:20px}
+.hero h1{font-size:34px;line-height:1.16;margin:0 0 14px;font-weight:600}
+.hero h1 span{color:var(--jade-bright)}
+.hero p{color:var(--text-2);font-size:15px;max-width:520px;margin:0 auto 26px;line-height:1.6}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{font-weight:600;font-size:14px;border-radius:10px;padding:12px 22px;border:1px solid var(--border);background:var(--bg-panel);color:var(--text-1);transition:.15s}
+.btn:hover{border-color:var(--jade-bright);background:var(--bg-panel-2)}
+.btn.primary{background:var(--jade);border-color:var(--jade);color:#06120e}
+.btn.primary:hover{background:var(--jade-bright)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{padding:8px 14px;font-size:13px;border-radius:8px}
+.btn.round{width:44px;height:44px;border-radius:50%;padding:0;font-size:16px;display:inline-flex;align-items:center;justify-content:center}
+
+.card{background:var(--bg-panel);border:1px solid var(--border);border-radius:16px;padding:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+@media(max-width:720px){.grid3{grid-template-columns:1fr}}
+.stat-card{text-align:center}
+.stat-card .num{font-family:'Unbounded';font-size:24px;color:var(--jade-bright)}
+.stat-card .lbl{font-size:12px;color:var(--text-2);margin-top:4px}
+
+.jamo-strip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:26px 0}
+.jamo-chip{font-family:'Noto Sans KR';font-weight:700;font-size:18px;background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--jade-bright)}
+
+.roadmap-wrap{overflow-x:auto;padding:8px 4px 14px}
+.roadmap-track{min-width:760px;position:relative;padding:30px 20px 8px}
+.roadmap-line{position:absolute;left:20px;right:20px;top:52px;height:4px;background:var(--border-soft);border-radius:2px}
+.roadmap-fill{position:absolute;left:0;top:0;height:100%;background:linear-gradient(90deg,var(--jade),var(--jade-bright));border-radius:2px;transition:width .4s ease}
+.roadmap-nodes{position:relative;display:flex;justify-content:space-between}
+.rnode{display:flex;flex-direction:column;align-items:center;gap:8px;width:56px;background:none;border:none}
+.rnode .dot{width:40px;height:40px;border-radius:50%;background:var(--bg-panel-2);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Unbounded';font-size:13px;color:var(--text-3);transition:.15s}
+.rnode.done .dot{background:var(--jade);border-color:var(--jade);color:#06120e}
+.rnode.current .dot{border-color:var(--jade-bright);color:var(--jade-bright);box-shadow:0 0 0 4px var(--jade-glow)}
+.rnode.locked .dot{opacity:.5}
+.rnode .stars{font-size:10px;color:var(--coral-bright);height:12px}
+.rlabels{display:flex;justify-content:space-between;margin-top:6px}
+.rlabels span{font-size:9px;color:var(--text-3);width:56px;text-align:center;line-height:1.3}
+
+.mode-switch{display:flex;gap:4px;background:var(--bg-panel);border:1px solid var(--border-soft);border-radius:10px;padding:4px;flex-wrap:wrap;justify-content:center;margin:20px 0}
+
+.q-panel{text-align:center;padding:34px 20px}
+.q-hint{font-size:12px;color:var(--text-3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px}
+.target-jamo{font-family:'Noto Sans KR';font-size:76px;font-weight:900;color:var(--jade-bright);word-break:break-word;line-height:1.2}
+.target-roman{font-size:24px;font-weight:600;color:var(--text-1);word-break:break-word}
+.target-word{font-family:'Noto Sans KR';font-size:36px;font-weight:700;color:var(--jade-bright);word-break:break-word}
+.speaker-tap{width:96px;height:96px;border-radius:50%;background:var(--bg-panel-2);border:2px solid var(--jade);display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto;color:var(--jade-bright)}
+.speaker-tap:hover{background:var(--jade);color:#06120e}
+
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:520px;margin:26px auto 0}
+.choice-btn{font-family:'Noto Sans KR';font-size:21px;font-weight:700;background:var(--bg-panel-2);border:1.5px solid var(--border);border-radius:12px;padding:16px 10px;color:var(--text-1);transition:.12s}
+.choice-btn.roman{font-family:'Inter';font-size:15px;font-weight:600}
+.choice-btn:hover{border-color:var(--jade-bright)}
+.choice-btn.correct{background:rgba(95,224,189,.18);border-color:var(--ok);color:var(--ok)}
+.choice-btn.wrong{background:rgba(255,107,122,.15);border-color:var(--err);color:var(--err)}
+.choice-btn:disabled{cursor:default}
+
+.feedback{min-height:24px;margin-top:18px;font-weight:600;font-size:14px}
+.feedback.ok{color:var(--ok)}
+.feedback.err{color:var(--err)}
+
+.stats-row{display:flex;justify-content:center;gap:26px;margin-top:24px;flex-wrap:wrap}
+.stats-row .s{text-align:center}
+.stats-row .s b{display:block;font-family:'Unbounded';font-size:18px;color:var(--jade-bright)}
+.stats-row .s span{font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em}
+
+.mistake-bar{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+.mistake-badge{font-size:12px;color:var(--err);background:rgba(255,107,122,.1);border:1px solid rgba(255,107,122,.35);border-radius:999px;padding:5px 12px}
+
+.game-card{background:var(--bg-panel);border:1px solid var(--border);border-radius:16px;padding:22px;text-align:left;display:flex;flex-direction:column;gap:10px;color:var(--text-1)}
+.game-card:hover{border-color:var(--jade-bright)}
+.game-card .gi{font-size:30px}
+.game-card h3{margin:0;font-size:16px}
+.game-card p{margin:0;color:var(--text-2);font-size:13px;line-height:1.5}
+.game-card .req{font-size:11px;color:var(--coral-bright);margin-top:auto}
+
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:520px;margin:24px auto 0}
+@media(max-width:480px){.mem-grid{grid-template-columns:repeat(3,1fr)}}
+.mem-card{aspect-ratio:1/1;background:var(--bg-panel-2);border:1.5px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans KR';font-size:18px;font-weight:700;color:var(--text-1);transition:.15s}
+.mem-card.hidden-face{color:transparent;background:linear-gradient(160deg,var(--bg-panel-2),var(--bg));border-color:var(--border)}
+.mem-card.hidden-face::after{content:'?';color:var(--text-3);font-size:20px}
+.mem-card.matched{border-color:var(--ok);background:rgba(95,224,189,.12);color:var(--ok)}
+.mem-card.wrong-flash{border-color:var(--err)}
+
+.builder-palette{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;max-width:520px;margin:16px auto}
+@media(max-width:480px){.builder-palette{grid-template-columns:repeat(5,1fr)}}
+.pal-btn{font-family:'Noto Sans KR';font-size:17px;font-weight:700;background:var(--bg-panel-2);border:1.5px solid var(--border);border-radius:9px;padding:10px 4px;color:var(--text-1)}
+.pal-btn.chosen{border-color:var(--jade-bright);background:var(--jade);color:#06120e}
+.builder-preview{font-family:'Noto Sans KR';font-size:64px;font-weight:900;color:var(--jade-bright);min-height:90px;display:flex;align-items:center;justify-content:center}
+
+/* video / sleep-learning player */
+.video-screen{background:radial-gradient(ellipse at 50% 20%, #16281f 0%, #0a1310 70%);border:1px solid var(--border);border-radius:20px;padding:50px 26px;text-align:center;position:relative;overflow:hidden;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.video-wave{display:flex;align-items:center;gap:4px;height:34px;margin-bottom:26px}
+.video-wave span{width:4px;border-radius:3px;background:var(--jade-bright);opacity:.55;animation:wavepulse 1.1s ease-in-out infinite}
+.video-wave span:nth-child(1){height:10px;animation-delay:0s}
+.video-wave span:nth-child(2){height:22px;animation-delay:.1s}
+.video-wave span:nth-child(3){height:32px;animation-delay:.2s}
+.video-wave span:nth-child(4){height:18px;animation-delay:.3s}
+.video-wave span:nth-child(5){height:26px;animation-delay:.4s}
+.video-wave span:nth-child(6){height:14px;animation-delay:.5s}
+.video-wave span:nth-child(7){height:24px;animation-delay:.6s}
+@keyframes wavepulse{0%,100%{transform:scaleY(.5);opacity:.4}50%{transform:scaleY(1);opacity:.9}}
+.video-wave.paused span{animation-play-state:paused}
+.video-kr{font-family:'Noto Sans KR';font-weight:900;font-size:48px;color:var(--jade-bright);margin-bottom:14px;line-height:1.25;word-break:keep-all}
+.video-meaning{font-size:19px;color:var(--text-1);font-weight:500;max-width:480px;line-height:1.5}
+.video-cat-tag{position:absolute;top:18px;left:20px;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-3);border:1px solid var(--border);border-radius:999px;padding:4px 10px}
+.video-progress-tag{position:absolute;top:18px;right:20px;font-size:11px;color:var(--text-3)}
+.video-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap}
+.video-progressbar{height:4px;background:var(--border-soft);border-radius:2px;margin-top:24px;overflow:hidden}
+.video-progressbar-fill{height:100%;background:linear-gradient(90deg,var(--jade),var(--jade-bright));width:0%;transition:width .15s linear}
+.video-opts{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.video-cat-btn{font-size:12px;border:1px solid var(--border);background:var(--bg-panel);color:var(--text-2);border-radius:999px;padding:6px 13px}
+.video-cat-btn.active{background:var(--jade);border-color:var(--jade);color:#06120e}
+.video-speed-select{background:var(--bg-panel);border:1px solid var(--border);color:var(--text-1);border-radius:8px;padding:8px 10px;font-size:13px}
+
+.donate-card{background:var(--bg-panel);border:1px solid var(--border);border-radius:16px;padding:22px;margin-top:32px}
+.donate-card h3{margin:0 0 6px;font-size:16px;font-weight:600}
+.donate-card p{color:var(--text-2);font-size:13px;margin:0 0 14px;line-height:1.6}
+.donate-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 0;border-top:1px solid var(--border-soft)}
+.donate-row:first-of-type{border-top:none;padding-top:0}
+.donate-label{font-weight:600;font-size:12px;color:var(--jade-bright);min-width:120px;flex-shrink:0}
+.donate-addr{flex:1;min-width:180px;font-family:monospace;font-size:12px;color:var(--text-1);background:var(--bg);padding:7px 10px;border-radius:6px;border:1px solid var(--border-soft);word-break:break-all}
+.copy-btn{border:1px solid var(--border);background:var(--bg-panel-2);color:var(--text-2);border-radius:8px;padding:7px 13px;font-size:12px;flex-shrink:0;transition:.15s}
+.copy-btn:hover{border-color:var(--jade-bright);color:var(--jade-bright)}
+@media(max-width:640px){.donate-label{min-width:100%}.donate-addr{font-size:11px}}
+
+.section-title{font-size:20px;font-weight:600;margin:34px 0 6px;text-align:center}
+.section-sub{color:var(--text-2);font-size:13.5px;text-align:center;margin:0 0 6px}
+.note-box{background:rgba(95,224,189,.06);border:1px solid var(--border);border-radius:12px;padding:14px 16px;color:var(--text-2);font-size:12.5px;line-height:1.6;margin-top:18px}
+.view{display:none}
+.view.active{display:block}
+.hidden{display:none!important}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-24px);background:var(--jade);color:#06120e;padding:12px 22px;border-radius:12px;font-weight:600;font-size:13px;box-shadow:0 10px 28px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.3s ease;z-index:200;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="logo"><div class="mark">한</div>HANGUL.PRO</div>
+    <div class="topbar-right">
+      <div class="tabs" id="nav-tabs"></div>
+      <div class="lang-switch" id="lang-switch"></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- HOME -->
+  <div class="view" id="view-home">
+    <div class="hero">
+      <span class="eyebrow" id="t-hero-eyebrow"></span>
+      <h1 id="t-hero-title"></h1>
+      <p id="t-hero-sub"></p>
+      <div class="hero-cta">
+        <button class="btn primary" onclick="goView('trainer')" id="t-hero-cta1"></button>
+        <button class="btn" onclick="goView('games')" id="t-hero-cta2"></button>
+      </div>
+    </div>
+    <div class="jamo-strip">
+      <div class="jamo-chip">ㄱ</div><div class="jamo-chip">ㄴ</div><div class="jamo-chip">ㅏ</div><div class="jamo-chip">ㅓ</div><div class="jamo-chip">가</div><div class="jamo-chip">나</div><div class="jamo-chip">한</div><div class="jamo-chip">글</div>
+    </div>
+    <div class="grid3">
+      <div class="card stat-card"><div class="num" id="home-unlocked">1</div><div class="lbl" id="t-home-unlocked"></div></div>
+      <div class="card stat-card"><div class="num" id="home-streak">0</div><div class="lbl" id="t-home-streak"></div></div>
+      <div class="card stat-card"><div class="num" id="home-solved">0</div><div class="lbl" id="t-home-solved"></div></div>
+    </div>
+    <p class="section-sub" style="margin-top:28px;" id="t-home-note"></p>
+  </div>
+
+  <!-- TRAINER -->
+  <div class="view" id="view-trainer">
+    <h2 class="section-title" style="margin-top:26px;" id="t-trainer-title"></h2>
+    <p class="section-sub" id="level-caption"></p>
+
+    <div class="roadmap-wrap">
+      <div class="roadmap-track">
+        <div class="roadmap-line"><div class="roadmap-fill" id="roadmap-fill"></div></div>
+        <div class="roadmap-nodes" id="roadmap-nodes"></div>
+        <div class="rlabels" id="roadmap-labels"></div>
+      </div>
+    </div>
+
+    <div class="mode-switch">
+      <button class="tab-btn" data-mode="read" onclick="setMode('read')"></button>
+      <button class="tab-btn" data-mode="write" onclick="setMode('write')"></button>
+      <button class="tab-btn" data-mode="listen" onclick="setMode('listen')"></button>
+    </div>
+
+    <div class="card q-panel">
+      <div class="q-hint" id="q-hint"></div>
+      <div id="q-target"></div>
+      <div class="choices" id="choice-row"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="stats-row">
+      <div class="s"><b id="stat-streak">0</b><span id="t-stat-streak"></span></div>
+      <div class="s"><b id="stat-best">0</b><span id="t-stat-best"></span></div>
+      <div class="s"><b id="stat-acc">—</b><span id="t-stat-acc"></span></div>
+    </div>
+    <div class="mistake-bar">
+      <span class="mistake-badge" id="mistake-badge-text">— <b id="mistake-count">0</b></span>
+      <button class="btn small" onclick="startReview()" id="t-btn-review"></button>
+      <button class="btn small" onclick="resetProgress()" id="t-btn-reset"></button>
+    </div>
+  </div>
+
+  <!-- GAMES HUB -->
+  <div class="view" id="view-games">
+    <h2 class="section-title" style="margin-top:26px;" id="t-games-title"></h2>
+    <p class="section-sub" id="t-games-sub"></p>
+    <div class="grid3" id="games-grid">
+      <button class="game-card" onclick="startMemoryGame()">
+        <div class="gi">🃏</div>
+        <h3 id="t-game1-title"></h3>
+        <p id="t-game1-desc"></p>
+        <div class="req" id="t-game1-req"></div>
+      </button>
+      <button class="game-card" onclick="startSpeedGame()">
+        <div class="gi">⚡</div>
+        <h3 id="t-game2-title"></h3>
+        <p id="t-game2-desc"></p>
+        <div class="req" id="t-game2-req"></div>
+      </button>
+      <button class="game-card" onclick="startBuilderGame()">
+        <div class="gi">🧩</div>
+        <h3 id="t-game3-title"></h3>
+        <p id="t-game3-desc"></p>
+        <div class="req" id="t-game3-req"></div>
+      </button>
+    </div>
+
+    <div id="game-memory" class="hidden">
+      <h2 class="section-title" id="t-mem-title"></h2>
+      <p class="section-sub"><span id="t-mem-moves"></span>: <b id="mem-moves">0</b> · <span id="t-mem-found"></span>: <b id="mem-found">0</b> / <span id="mem-total">0</span></p>
+      <div class="mem-grid" id="mem-grid"></div>
+      <div style="text-align:center;margin-top:20px;"><button class="btn" onclick="goView('games')" id="t-back-games-1"></button></div>
+    </div>
+
+    <div id="game-speed" class="hidden">
+      <h2 class="section-title" id="t-speed-title"></h2>
+      <p class="section-sub"><span id="t-speed-time"></span>: <b id="sq-time">60</b> · <span id="t-speed-score"></span>: <b id="sq-score">0</b> · <span id="t-speed-best"></span>: <b id="sq-best">0</b></p>
+      <div class="card q-panel">
+        <div class="target-jamo kr" id="sq-target"></div>
+        <div class="choices" id="sq-choices"></div>
+      </div>
+      <div id="sq-result" class="hidden" style="text-align:center;margin-top:20px;">
+        <p class="section-sub" id="sq-result-text"></p>
+        <button class="btn primary" onclick="startSpeedGame()" id="t-speed-again"></button>
+        <button class="btn" onclick="goView('games')" id="t-back-games-2"></button>
+      </div>
+    </div>
+
+    <div id="game-builder" class="hidden">
+      <h2 class="section-title" id="t-builder-title"></h2>
+      <p class="section-sub"><span id="t-builder-round"></span> <b id="sb-round">1</b> / 10 · <span id="t-builder-score"></span>: <b id="sb-score">0</b></p>
+      <div class="card q-panel">
+        <div class="q-hint" id="t-builder-hint"></div>
+        <div class="target-roman" id="sb-target-roman"></div>
+        <div class="builder-preview kr" id="sb-preview">?</div>
+        <p class="section-sub" style="margin:14px 0 4px;" id="t-builder-cons"></p>
+        <div class="builder-palette" id="sb-cho-palette"></div>
+        <p class="section-sub" style="margin:14px 0 4px;" id="t-builder-vow"></p>
+        <div class="builder-palette" id="sb-jung-palette"></div>
+        <button class="btn primary" style="margin-top:16px;" onclick="sbSubmit()" id="t-builder-check"></button>
+        <div class="feedback" id="sb-feedback"></div>
+      </div>
+      <div style="text-align:center;margin-top:20px;"><button class="btn" onclick="goView('games')" id="t-back-games-3"></button></div>
+    </div>
+  </div>
+
+  <!-- VIDEO / SLEEP LEARNING -->
+  <div class="view" id="view-video">
+    <h2 class="section-title" style="margin-top:26px;" id="t-video-title"></h2>
+    <p class="section-sub" id="t-video-sub"></p>
+
+    <div class="video-screen">
+      <span class="video-cat-tag" id="video-cat-tag"></span>
+      <span class="video-progress-tag" id="video-progress-tag"></span>
+      <div class="video-wave" id="video-wave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="video-kr kr" id="video-kr">안녕하세요</div>
+      <div class="video-meaning" id="video-meaning">—</div>
+      <div class="video-progressbar" style="width:320px;max-width:80vw;"><div class="video-progressbar-fill" id="video-progressbar-fill"></div></div>
+    </div>
+
+    <div class="video-controls">
+      <button class="btn round" onclick="videoPrev()" title="prev">⏮</button>
+      <button class="btn round primary" onclick="videoToggle()" id="video-play-btn">▶</button>
+      <button class="btn round" onclick="videoNext()" title="next">⏭</button>
+      <select class="video-speed-select" id="video-speed-select" onchange="videoSetSpeed(this.value)">
+        <option value="slow">—</option>
+        <option value="normal" selected>—</option>
+        <option value="fast">—</option>
+      </select>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-2);"><input type="checkbox" id="video-loop-check" checked> <span id="t-video-loop"></span></label>
+    </div>
+
+    <div class="video-opts" id="video-cats"></div>
+    <div class="note-box" id="t-video-note"></div>
+  </div>
+
+  <div class="donate-card">
+    <h3 id="t-donate-title"></h3>
+    <p id="t-donate-desc"></p>
+    <div class="donate-row">
+      <span class="donate-label">USDT (TRC20)</span>
+      <code class="donate-addr">TVz7UzXv1Kcqf5uKWgHuzCpaHhd6Lvfvv9</code>
+      <button class="copy-btn" data-copy="TVz7UzXv1Kcqf5uKWgHuzCpaHhd6Lvfvv9"></button>
+    </div>
+    <div class="donate-row">
+      <span class="donate-label">XLM</span>
+      <code class="donate-addr">GAQX5OJRPHUY62MDHOHC7U4XBXMBDQFWNB5XN67BRLNUNJ3TOGAUFU2B</code>
+      <button class="copy-btn" data-copy="GAQX5OJRPHUY62MDHOHC7U4XBXMBDQFWNB5XN67BRLNUNJ3TOGAUFU2B"></button>
+    </div>
+    <div class="donate-row">
+      <span class="donate-label">DOGE</span>
+      <code class="donate-addr">DQMjjEAuebRrDxCicWhkb2jtUqj4HKdmDK</code>
+      <button class="copy-btn" data-copy="DQMjjEAuebRrDxCicWhkb2jtUqj4HKdmDK"></button>
+    </div>
+    <div class="donate-row">
+      <span class="donate-label">SHIB (ERC20)</span>
+      <code class="donate-addr">0x50B0b1d72d007Fd0C692b2580cbA152011197CE7</code>
+      <button class="copy-btn" data-copy="0x50B0b1d72d007Fd0C692b2580cbA152011197CE7"></button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== I18N ===================== */
+var LANGS = ['ru','en','uk','pl','it'];
+var LANG_NAMES = {ru:'RU', en:'EN', uk:'UA', pl:'PL', it:'IT'};
+var currentLang = localStorage.getItem('hangul-lang') || 'ru';
+if(LANGS.indexOf(currentLang)===-1) currentLang = 'ru';
+function tr(arr){ if(!arr) return ''; var i = LANGS.indexOf(currentLang); return arr[i] || arr[0] || ''; }
+
+/* key -> [ru,en,uk,pl,it] */
+var UI = {
+  nav_home: ['Главная','Home','Головна','Główna','Home'],
+  nav_trainer: ['Тренажёр','Trainer','Тренажер','Trener','Allenatore'],
+  nav_games: ['Игры','Games','Ігри','Gry','Giochi'],
+  nav_video: ['Видео','Video','Відео','Wideo','Video'],
+  hero_eyebrow: ['12 уровней · метод накопления','12 levels · cumulative method','12 рівнів · метод накопичення','12 poziomów · metoda kumulacyjna','12 livelli · metodo cumulativo'],
+  hero_sub: ['От первых согласных до готовых фраз: каждый новый уровень добавляет несколько знаков и постоянно повторяет всё, что выучено раньше.',
+    'From the first consonants to full phrases: every new level adds a few signs and keeps reviewing everything learned before.',
+    'Від перших приголосних до готових фраз: кожен новий рівень додає кілька знаків і постійно повторює все вивчене раніше.',
+    'Od pierwszych spółgłosek po gotowe frazy: każdy nowy poziom dodaje kilka znaków i wciąż powtarza to, czego się nauczyłeś.',
+    'Dalle prime consonanti alle frasi complete: ogni nuovo livello aggiunge alcuni segni e ripete sempre ciò che hai già imparato.'],
+  hero_cta1: ['Начать заниматься','Start practicing','Почати навчання','Zacznij naukę','Inizia a esercitarti'],
+  hero_cta2: ['Игры на повторение','Review games','Ігри на повторення','Gry powtórkowe','Giochi di ripasso'],
+  home_unlocked: ['открытых уровней','levels unlocked','відкритих рівнів','odblokowanych poziomów','livelli sbloccati'],
+  home_streak: ['лучшая серия','best streak','найкраща серія','najlepsza seria','miglior serie'],
+  home_solved: ['решено примеров','answers solved','вирішено прикладів','rozwiązanych zadań','risposte risolte'],
+  home_note: ['3 режима практики: «Читаю» (буква → звук), «Пишу» (звук → буква), «Слушаю» (произношение на слух → буква).',
+    '3 practice modes: "Read" (letter → sound), "Write" (sound → letter), "Listen" (pronunciation → letter).',
+    '3 режими практики: «Читаю» (буква → звук), «Пишу» (звук → буква), «Слухаю» (вимова на слух → буква).',
+    '3 tryby ćwiczeń: „Czytam” (litera → dźwięk), „Piszę” (dźwięk → litera), „Słucham” (wymowa → litera).',
+    '3 modalità di pratica: "Leggo" (lettera → suono), "Scrivo" (suono → lettera), "Ascolto" (pronuncia → lettera).'],
+  trainer_title: ['Тренажёр хангыля','Hangul trainer','Тренажер хангиля','Trener hangul','Allenatore hangul'],
+  mode_read: ['Читаю','Read','Читаю','Czytam','Leggo'],
+  mode_write: ['Пишу','Write','Пишу','Piszę','Scrivo'],
+  mode_listen: ['Слушаю','Listen','Слухаю','Słucham','Ascolto'],
+  hint_read: ['читаю · ','read · ','читаю · ','czytam · ','leggo · '],
+  hint_write: ['пишу · ','write · ','пишу · ','piszę · ','scrivo · '],
+  hint_listen: ['слушаю · ','listen · ','слухаю · ','słucham · ','ascolto · '],
+  hint_review: ['повтор ошибок','mistake review','повтор помилок','powtórka błędów','ripasso errori'],
+  tap_to_listen: ['нажми, чтобы услышать','tap to listen','натисни, щоб почути','stuknij, aby usłyszeć','tocca per ascoltare'],
+  stat_streak: ['серия','streak','серія','seria','serie'],
+  stat_best: ['рекорд серии','best streak','рекорд серії','rekord serii','record serie'],
+  stat_acc: ['точность уровня','level accuracy','точність рівня','celność poziomu','precisione livello'],
+  mistake_label: ['Ошибок для повтора','Mistakes to review','Помилок для повтору','Błędów do powtórki','Errori da rivedere'],
+  btn_review: ['Повторить ошибки','Review mistakes','Повторити помилки','Powtórz błędy','Ripassa errori'],
+  btn_reset: ['Сбросить прогресс','Reset progress','Скинути прогрес','Zresetuj postęp','Azzera progressi'],
+  fb_correct: ['Верно!','Correct!','Правильно!','Poprawnie!','Corretto!'],
+  fb_incorrect: ['Неверно. Было:','Incorrect. It was:','Неправильно. Було:','Niepoprawnie. Było:','Sbagliato. Era:'],
+  toast_unlock: ['Уровень','Level','Рівень','Poziom','Livello'],
+  toast_unlocked_suffix: ['открыт! 🎉','unlocked! 🎉','відкрито! 🎉','odblokowany! 🎉','sbloccato! 🎉'],
+  toast_no_mistakes: ['Ошибок для повтора пока нет 👍','No mistakes to review yet 👍','Помилок для повтору поки немає 👍','Nie ma jeszcze błędów do powtórki 👍','Ancora nessun errore da rivedere 👍'],
+  confirm_reset: ['Сбросить весь прогресс тренажёра?','Reset all trainer progress?','Скинути весь прогрес тренажера?','Zresetować cały postęp?','Azzerare tutti i progressi?'],
+  need_more: ['Пройди хотя бы часть уровня 1, чтобы играть','Complete part of level 1 to play','Пройди хоча б частину рівня 1, щоб грати','Ukończ część poziomu 1, aby zagrać','Completa parte del livello 1 per giocare'],
+  games_title: ['Игры на повторение','Review games','Ігри на повторення','Gry powtórkowe','Giochi di ripasso'],
+  games_sub: ['Все три игры используют только то, что уже открыто в тренажёре.','All three games use only what is already unlocked in the trainer.','Усі три гри використовують лише те, що вже відкрито в тренажері.','Wszystkie trzy gry korzystają tylko z tego, co już odblokowano w trenerze.','Tutti e tre i giochi usano solo ciò che è già sbloccato nel trainer.'],
+  game1_title: ['Найди пару','Memory match','Знайди пару','Znajdź parę','Trova la coppia'],
+  game1_desc: ['Переверни карточки и найди пары «буква ↔ произношение».','Flip cards and find "letter ↔ pronunciation" pairs.','Переверни картки і знайди пари «буква ↔ вимова».','Odwróć karty i znajdź pary „litera ↔ wymowa”.','Gira le carte e trova le coppie "lettera ↔ pronuncia".'],
+  game1_req: ['Нужно минимум 4 знака','Needs at least 4 signs','Потрібно мінімум 4 знаки','Potrzeba min. 4 znaków','Servono almeno 4 segni'],
+  game2_title: ['Тайм-атака','Time attack','Тайм-атака','Wyścig z czasem','Sfida a tempo'],
+  game2_desc: ['60 секунд на максимум правильных ответов. Рекорд сохраняется.','60 seconds for as many correct answers as possible. Best score is saved.','60 секунд на максимум правильних відповідей. Рекорд зберігається.','60 sekund na jak najwięcej poprawnych odpowiedzi. Rekord jest zapisywany.','60 secondi per il massimo di risposte corrette. Il record viene salvato.'],
+  game2_req: ['Нужно минимум 4 знака','Needs at least 4 signs','Потрібно мінімум 4 знаки','Potrzeba min. 4 znaków','Servono almeno 4 segni'],
+  game3_title: ['Конструктор слогов','Syllable builder','Конструктор складів','Konstruktor sylab','Costruttore di sillabe'],
+  game3_desc: ['Собери настоящий слог из согласной и гласной по звучанию.','Build a real syllable from a consonant and a vowel by sound.','Збери справжній склад із приголосної та голосної за звучанням.','Zbuduj prawdziwą sylabę ze spółgłoski i samogłoski na słuch.','Costruisci una vera sillaba unendo consonante e vocale in base al suono.'],
+  game3_req: ['Нужны уровни 1–5','Needs levels 1–5','Потрібні рівні 1–5','Potrzebne poziomy 1–5','Servono i livelli 1–5'],
+  mem_title: ['Найди пару','Memory match','Знайди пару','Znajdź parę','Trova la coppia'],
+  mem_moves: ['Ходов','Moves','Ходів','Ruchy','Mosse'],
+  mem_found: ['Найдено пар','Pairs found','Знайдено пар','Znalezione pary','Coppie trovate'],
+  back_games: ['← К играм','← Back to games','← До ігор','← Do gier','← Torna ai giochi'],
+  mem_done: ['Готово! Ходов:','Done! Moves:','Готово! Ходів:','Gotowe! Ruchy:','Fatto! Mosse:'],
+  speed_title: ['Тайм-атака','Time attack','Тайм-атака','Wyścig z czasem','Sfida a tempo'],
+  speed_time: ['Время','Time','Час','Czas','Tempo'],
+  speed_score: ['Счёт','Score','Рахунок','Wynik','Punteggio'],
+  speed_best: ['Рекорд','Best','Рекорд','Rekord','Record'],
+  speed_again: ['Ещё раз','Play again','Ще раз','Jeszcze raz','Ancora'],
+  speed_result: ['Счёт:','Score:','Рахунок:','Wynik:','Punteggio:'],
+  speed_record: ['— новый рекорд! 🎉','— new record! 🎉','— новий рекорд! 🎉','— nowy rekord! 🎉','— nuovo record! 🎉'],
+  builder_title: ['Конструктор слогов','Syllable builder','Конструктор складів','Konstruktor sylab','Costruttore di sillabe'],
+  builder_round: ['Раунд','Round','Раунд','Runda','Round'],
+  builder_score: ['Счёт','Score','Рахунок','Wynik','Punteggio'],
+  builder_hint: ['собери слог, который звучит как','build the syllable that sounds like','збери склад, який звучить як','zbuduj sylabę, która brzmi jak','costruisci la sillaba che suona come'],
+  builder_cons: ['Согласная','Consonant','Приголосна','Spółgłoska','Consonante'],
+  builder_vow: ['Гласная','Vowel','Голосна','Samogłoska','Vocale'],
+  builder_check: ['Проверить','Check','Перевірити','Sprawdź','Verifica'],
+  builder_pick_both: ['Выбери и согласную, и гласную','Pick both a consonant and a vowel','Обери і приголосну, і голосну','Wybierz spółgłoskę i samogłoskę','Scegli sia consonante che vocale'],
+  builder_correct: ['Верно!','Correct!','Правильно!','Poprawnie!','Corretto!'],
+  builder_incorrect: ['Неверно. Нужно было:','Incorrect. Should be:','Неправильно. Треба було:','Niepoprawnie. Powinno być:','Sbagliato. Doveva essere:'],
+  builder_finished: ['Игра окончена! Счёт:','Game over! Score:','Гру закінчено! Рахунок:','Koniec gry! Wynik:','Partita finita! Punteggio:'],
+  of10: ['из 10','out of 10','з 10','na 10','su 10'],
+  video_title: ['Фразы для прослушивания','Phrases to listen to','Фрази для прослуховування','Frazy do słuchania','Frasi da ascoltare'],
+  video_sub: ['Аудио-подборка живых корейских фраз — держи включённым фоном, слушай в дороге или перед сном для пассивного повторения.',
+    'An audio collection of everyday Korean phrases — keep it playing in the background, on the go or before sleep for passive review.',
+    'Аудіодобірка живих корейських фраз — тримай увімкненою фоном, слухай у дорозі чи перед сном для пасивного повторення.',
+    'Audio kolekcja żywych koreańskich fraz — włącz w tle, słuchaj w drodze lub przed snem dla pasywnego powtarzania.',
+    'Una raccolta audio di frasi coreane quotidiane — tienila in sottofondo, ascoltala in viaggio o prima di dormire per un ripasso passivo.'],
+  video_loop: ['Повтор по кругу','Loop','Повтор по колу','Powtarzaj w pętli','Ripeti in loop'],
+  video_note: ['Это не видео в буквальном смысле — плеер озвучивает каждую фразу синтезом речи и показывает перевод, чтобы можно было слушать не глядя в экран, как в роликах «1000 фраз во сне». Сейчас в подборке 492 живые фразы и слова по 36 темам — почти 500, и список легко расширяется дальше.',
+    'This isn\'t literally video — the player narrates each phrase with speech synthesis and shows the translation, so you can listen without watching the screen, similar to "1000 phrases while sleeping" videos. The current set has 492 real phrases and words across 36 topics — nearly 500, and the list is easy to grow further.',
+    'Це не відео в буквальному сенсі — плеєр озвучує кожну фразу синтезом мовлення і показує переклад, щоб можна було слухати не дивлячись на екран. Зараз у добірці 492 живі фрази і слова за 36 темами — майже 500, і список легко розширити далі.',
+    'To nie jest dosłownie wideo — odtwarzacz czyta każdą frazę syntezą mowy i pokazuje tłumaczenie, dzięki czemu można słuchać bez patrzenia na ekran. Obecnie zestaw ma 492 żywe frazy i słowa w 36 tematach — prawie 500, a listę można łatwo rozbudować dalej.',
+    'Non è letteralmente un video — il player narra ogni frase con la sintesi vocale e mostra la traduzione, così puoi ascoltare senza guardare lo schermo. Attualmente la raccolta ha 492 frasi e parole reali in 36 argomenti — quasi 500, e la lista è facile da ampliare ulteriormente.'],
+  cat_all: ['Все темы','All topics','Усі теми','Wszystkie tematy','Tutti gli argomenti'],
+  donate_title: ['Поддержать проект','Support the project','Підтримати проєкт','Wesprzyj projekt','Sostieni il progetto'],
+  donate_desc: ['Если тренажёр пригодился — можно поддержать разработку донатом.','If the trainer was useful, you can support development with a donation.','Якщо тренажер став у пригоді — можна підтримати розробку донатом.','Jeśli trener się przydał — możesz wesprzeć rozwój darowizną.','Se il trainer ti è stato utile, puoi sostenere lo sviluppo con una donazione.'],
+  donate_copy: ['Копировать','Copy','Копіювати','Kopiuj','Copia'],
+  donate_copied: ['Скопировано','Copied','Скопійовано','Skopiowano','Copiato']
+};
+
+var CAT_NAMES = {
+  greet: ['Приветствия','Greetings','Привітання','Powitania','Saluti'],
+  polite: ['Вежливость','Politeness','Ввічливість','Grzeczność','Cortesia'],
+  intro: ['Знакомство','Introducing yourself','Знайомство','Poznawanie się','Presentarsi'],
+  quest: ['Вопросы','Questions','Питання','Pytania','Domande'],
+  food: ['Еда','Food','Їжа','Jedzenie','Cibo'],
+  time: ['Время','Time','Час','Czas','Tempo'],
+  emo: ['Эмоции','Emotions','Емоції','Emocje','Emozioni'],
+  travel: ['Путешествия','Travel','Подорожі','Podróże','Viaggi'],
+  emerg: ['Экстренные','Emergency','Екстрені','Nagłe wypadki','Emergenza'],
+  bye: ['Прощание','Farewells','Прощання','Pożegnania','Congedi'],
+  num: ['Числа','Numbers','Числа','Liczby','Numeri'],
+  days: ['Дни недели','Days of week','Дні тижня','Dni tygodnia','Giorni della settimana'],
+  months: ['Месяцы','Months','Місяці','Miesiące','Mesi'],
+  colors: ['Цвета','Colors','Кольори','Kolory','Colori'],
+  family: ['Семья','Family','Сім\'я','Rodzina','Famiglia'],
+  body: ['Части тела','Body parts','Частини тіла','Części ciała','Parti del corpo'],
+  animals: ['Животные','Animals','Тварини','Zwierzęta','Animali'],
+  weather: ['Погода','Weather','Погода','Pogoda','Meteo'],
+  jobs: ['Профессии','Occupations','Професії','Zawody','Professioni'],
+  clothes: ['Одежда','Clothing','Одяг','Ubrania','Abbigliamento'],
+  house: ['Дом','House','Дім','Dom','Casa'],
+  transport: ['Транспорт','Transportation','Транспорт','Transport','Trasporti'],
+  nature: ['Природа','Nature','Природа','Natura','Natura'],
+  places: ['Места в городе','Places in the city','Місця в місті','Miejsca w mieście','Luoghi in città'],
+  adj: ['Прилагательные','Adjectives','Прикметники','Przymiotniki','Aggettivi'],
+  verbs: ['Глаголы','Verbs','Дієслова','Czasowniki','Verbi'],
+  shopping: ['Покупки','Shopping','Покупки','Zakupy','Shopping'],
+  health: ['Здоровье','Health','Здоров\'я','Zdrowie','Salute'],
+  tech: ['Техника','Technology','Техніка','Technologia','Tecnologia'],
+  sport: ['Спорт','Sports','Спорт','Sport','Sport'],
+  school: ['Учёба','School','Навчання','Szkoła','Scuola'],
+  work: ['Работа','Work','Робота','Praca','Lavoro'],
+  holiday: ['Праздники','Holidays','Свята','Święta','Feste'],
+  kitchen: ['Кухня','Kitchen','Кухня','Kuchnia','Cucina'],
+  hobby: ['Хобби','Hobbies','Хобі','Hobby','Hobby'],
+  dir: ['Направления','Directions','Напрямки','Kierunki','Direzioni']
+};
+
+/* ===================== ROMANIZATION SYSTEMS ===================== */
+var LANG_TO_SYS = {ru:'cyr', uk:'ukr', pl:'lat', it:'lat', en:'lat'};
+var ROMAN = {
+ cyr:{
+  'ㄱ':'к','ㄴ':'н','ㄷ':'т','ㄹ':'р','ㅁ':'м','ㅂ':'п','ㅅ':'с','ㅇ':'нъ','ㅈ':'ч','ㅊ':'чх','ㅋ':'кх','ㅌ':'тх','ㅍ':'пх','ㅎ':'х',
+  'ㅏ':'а','ㅑ':'я','ㅓ':'ŏ','ㅕ':'ё','ㅗ':'о','ㅛ':'йо','ㅜ':'у','ㅠ':'ю','ㅡ':'ы','ㅣ':'и',
+  'ㄲ':'кк','ㄸ':'тт','ㅃ':'пп','ㅆ':'сс','ㅉ':'чч',
+  'ㅐ':'э','ㅒ':'йэ','ㅔ':'е','ㅖ':'йе','ㅘ':'ва','ㅙ':'вэ','ㅚ':'вё','ㅝ':'во','ㅞ':'ве','ㅟ':'ви','ㅢ':'ый',
+  '가':'ка','나':'на','다':'та','라':'ра','마':'ма','바':'па','사':'са','아':'а','자':'ча','차':'чха','카':'кха','타':'тха','파':'пха','하':'ха',
+  '고':'ко','누':'ну','디':'ти','러':'рŏ','미':'ми','보':'по','수':'су','유':'ю','조':'чо','추':'чху','코':'кхо','투':'тху'
+ },
+ ukr:{
+  'ㄱ':'к','ㄴ':'н','ㄷ':'т','ㄹ':'р','ㅁ':'м','ㅂ':'п','ㅅ':'с','ㅇ':'нг','ㅈ':'ч','ㅊ':'чх','ㅋ':'кх','ㅌ':'тх','ㅍ':'пх','ㅎ':'х',
+  'ㅏ':'а','ㅑ':'я','ㅓ':'о̆','ㅕ':'йо','ㅗ':'о','ㅛ':'йо́','ㅜ':'у','ㅠ':'ю','ㅡ':'и','ㅣ':'і',
+  'ㄲ':'кк','ㄸ':'тт','ㅃ':'пп','ㅆ':'сс','ㅉ':'чч',
+  'ㅐ':'е','ㅒ':'йе','ㅔ':'є','ㅖ':'йє','ㅘ':'ва','ㅙ':'вє','ㅚ':'вьо','ㅝ':'во','ㅞ':'ве','ㅟ':'ві','ㅢ':'ий',
+  '가':'ка','나':'на','다':'та','라':'ра','마':'ма','바':'па','사':'са','아':'а','자':'ча','차':'чха','카':'кха','타':'тха','파':'пха','하':'ха',
+  '고':'ко','누':'ну','디':'ті','러':'рьо','미':'мі','보':'по','수':'су','유':'ю','조':'чо','추':'чху','코':'кхо','투':'тху'
+ },
+ lat:{
+  'ㄱ':'g','ㄴ':'n','ㄷ':'d','ㄹ':'r','ㅁ':'m','ㅂ':'b','ㅅ':'s','ㅇ':'ng','ㅈ':'j','ㅊ':'ch','ㅋ':'k','ㅌ':'t','ㅍ':'p','ㅎ':'h',
+  'ㅏ':'a','ㅑ':'ya','ㅓ':'eo','ㅕ':'yeo','ㅗ':'o','ㅛ':'yo','ㅜ':'u','ㅠ':'yu','ㅡ':'eu','ㅣ':'i',
+  'ㄲ':'kk','ㄸ':'tt','ㅃ':'pp','ㅆ':'ss','ㅉ':'jj',
+  'ㅐ':'ae','ㅒ':'yae','ㅔ':'e','ㅖ':'ye','ㅘ':'wa','ㅙ':'wae','ㅚ':'oe','ㅝ':'wo','ㅞ':'we','ㅟ':'wi','ㅢ':'ui',
+  '가':'ga','나':'na','다':'da','라':'ra','마':'ma','바':'ba','사':'sa','아':'a','자':'ja','차':'cha','카':'ka','타':'ta','파':'pa','하':'ha',
+  '고':'go','누':'nu','디':'di','러':'reo','미':'mi','보':'bo','수':'su','유':'yu','조':'jo','추':'chu','코':'ko','투':'tu'
+ }
+};
+function romanFor(ch){
+  var sys = LANG_TO_SYS[currentLang] || 'lat';
+  return (ROMAN[sys] && ROMAN[sys][ch]) || (ROMAN.lat[ch]) || ch;
+}
+
+var LEVELS = [
+  {chars:['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ'], label:['Первые согласные','First consonants','Перші приголосні','Pierwsze spółgłoski','Prime consonanti']},
+  {chars:['ㅂ','ㅅ','ㅇ','ㅈ','ㅊ'], label:['Ещё согласные','More consonants','Ще приголосні','Kolejne spółgłoski','Altre consonanti']},
+  {chars:['ㅋ','ㅌ','ㅍ','ㅎ'], label:['Последние согласные','Last consonants','Останні приголосні','Ostatnie spółgłoski','Ultime consonanti']},
+  {chars:['ㅏ','ㅑ','ㅓ','ㅕ','ㅗ'], label:['Первые гласные','First vowels','Перші голосні','Pierwsze samogłoski','Prime vocali']},
+  {chars:['ㅛ','ㅜ','ㅠ','ㅡ','ㅣ'], label:['Ещё гласные','More vowels','Ще голосні','Kolejne samogłoski','Altre vocali']},
+  {chars:['ㄲ','ㄸ','ㅃ','ㅆ','ㅉ'], label:['Двойные согласные','Double consonants','Подвійні приголосні','Podwójne spółgłoski','Consonanti doppie']},
+  {chars:['ㅐ','ㅒ','ㅔ','ㅖ'], label:['Составные гласные I','Compound vowels I','Складені голосні I','Samogłoski złożone I','Vocali composte I']},
+  {chars:['ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ','ㅢ'], label:['Составные гласные II','Compound vowels II','Складені голосні II','Samogłoski złożone II','Vocali composte II']},
+  {chars:['가','나','다','라','마','바','사','아','자','차','카','타','파','하'], label:['Слоги: согласная + ㅏ','Syllables: consonant + ㅏ','Склади: приголосна + ㅏ','Sylaby: spółgłoska + ㅏ','Sillabe: consonante + ㅏ']},
+  {chars:['고','누','디','러','미','보','수','유','조','추','코','투'], label:['Слоги: смешанные','Syllables: mixed vowels','Склади: змішані','Sylaby: mieszane','Sillabe: miste']},
+  {chars:[], label:['Всё вместе','Everything mixed','Все разом','Wszystko razem','Tutto insieme']},
+  {chars:['안녕하세요','감사합니다','사랑해요','미안해요','네','아니요','맛있어요','잘 자요','좋아해요','화이팅','안녕히 가세요','이름이 뭐예요'], label:['Слова и фразы','Words and phrases','Слова і фрази','Słowa i frazy','Parole e frasi']}
+];
+var WORD_MEANINGS = {
+  '안녕하세요': ['привет','hello','привіт','cześć','ciao'],
+  '감사합니다': ['спасибо','thank you','дякую','dziękuję','grazie'],
+  '사랑해요': ['люблю тебя','I love you','кохаю тебе','kocham cię','ti amo'],
+  '미안해요': ['извините','sorry','вибачте','przepraszam','scusa'],
+  '네': ['да','yes','так','tak','sì'],
+  '아니요': ['нет','no','ні','nie','no'],
+  '맛있어요': ['вкусно','delicious','смачно','pyszne','delizioso'],
+  '잘 자요': ['спокойной ночи','good night','на добраніч','dobranoc','buonanotte'],
+  '좋아해요': ['нравится','I like it','подобається','podoba mi się','mi piace'],
+  '화이팅': ['удачи!','good luck!','удачі!','powodzenia!','buona fortuna!'],
+  '안녕히 가세요': ['пока (уходящему)','bye (to the leaver)','бувай (тому, хто йде)','pa (do odchodzącego)','ciao (a chi parte)'],
+  '이름이 뭐예요': ['как тебя зовут?','what\'s your name?','як тебе звати?','jak masz na imię?','come ti chiami?']
+};
+
+var CHOSEONG = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+var JUNGSEONG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+var JONGSEONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function composeHangul(cho, jung, jong){
+  var ci = CHOSEONG.indexOf(cho), vi = JUNGSEONG.indexOf(jung), ji = jong ? JONGSEONG.indexOf(jong) : 0;
+  if(ci<0||vi<0) return null;
+  var code = 0xAC00 + (ci*21 + vi)*28 + (ji<0?0:ji);
+  return String.fromCharCode(code);
+}
+var BASIC_CHO = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+var BASIC_JUNG = ['ㅏ','ㅑ','ㅓ','ㅕ','ㅗ','ㅛ','ㅜ','ㅠ','ㅡ','ㅣ'];
+
+/* ===================== VIDEO PHRASES DATA ===================== */
+var PHRASES = [
+ {kr:'안녕하세요', cat:'greet', m:['Здравствуйте','Hello','Добрий день','Cześć','Ciao']},
+ {kr:'안녕', cat:'greet', m:['Привет','Hi','Привіт','Hej','Ciao (informale)']},
+ {kr:'안녕히 계세요', cat:'greet', m:['До свидания (говорит уходящий)','Goodbye (to the one staying)','До побачення (каже той, хто йде)','Do widzenia (mówi odchodzący)','Arrivederci (a chi resta)']},
+ {kr:'안녕히 가세요', cat:'greet', m:['До свидания (говорит остающийся)','Goodbye (to the one leaving)','До побачення (каже той, хто лишається)','Do widzenia (mówi zostający)','Arrivederci (a chi parte)']},
+ {kr:'반갑습니다', cat:'greet', m:['Приятно познакомиться','Nice to meet you','Приємно познайомитися','Miło mi','Piacere']},
+ {kr:'처음 뵙겠습니다', cat:'greet', m:['Впервые вас вижу (формально)','Nice to meet you (formal)','Вперше вас бачу (формально)','Miło poznać (formalnie)','Molto piacere (formale)']},
+ {kr:'잘 지내세요?', cat:'greet', m:['Как поживаете?','How are you?','Як справи?','Jak się masz?','Come stai?']},
+ {kr:'오랜만이에요', cat:'greet', m:['Давно не виделись','Long time no see','Давно не бачилися','Dawno się nie widzieliśmy','Da quanto tempo']},
+ {kr:'좋은 아침이에요', cat:'greet', m:['Доброе утро','Good morning','Доброго ранку','Dzień dobry (rano)','Buongiorno']},
+ {kr:'안녕히 주무세요', cat:'greet', m:['Спокойной ночи','Good night','На добраніч','Dobranoc','Buonanotte']},
+
+ {kr:'감사합니다', cat:'polite', m:['Спасибо','Thank you','Дякую','Dziękuję','Grazie']},
+ {kr:'고맙습니다', cat:'polite', m:['Спасибо (менее формально)','Thanks','Дякую','Dzięki','Grazie']},
+ {kr:'천만에요', cat:'polite', m:['Пожалуйста (в ответ на спасибо)','You\'re welcome','Будь ласка (у відповідь)','Proszę','Prego']},
+ {kr:'죄송합니다', cat:'polite', m:['Извините (формально)','I\'m sorry (formal)','Вибачте (формально)','Przepraszam (formalnie)','Mi dispiace']},
+ {kr:'미안해요', cat:'polite', m:['Извини','Sorry','Вибач','Przepraszam','Scusa']},
+ {kr:'실례합니다', cat:'polite', m:['Извините (привлечь внимание)','Excuse me','Перепрошую','Przepraszam (by zwrócić uwagę)','Mi scusi']},
+ {kr:'네', cat:'polite', m:['Да','Yes','Так','Tak','Sì']},
+ {kr:'아니요', cat:'polite', m:['Нет','No','Ні','Nie','No']},
+ {kr:'괜찮아요', cat:'polite', m:['Всё в порядке','It\'s okay','Все гаразд','W porządku','Va bene']},
+ {kr:'부탁해요', cat:'polite', m:['Пожалуйста (просьба)','Please (request)','Будь ласка (прохання)','Proszę (prośba)','Per favore']},
+
+ {kr:'제 이름은 민수예요', cat:'intro', m:['Меня зовут Минсу','My name is Minsu','Мене звати Мінсу','Nazywam się Minsu','Mi chiamo Minsu']},
+ {kr:'이름이 뭐예요?', cat:'intro', m:['Как тебя зовут?','What\'s your name?','Як тебе звати?','Jak masz na imię?','Come ti chiami?']},
+ {kr:'저는 러시아 사람이에요', cat:'intro', m:['Я русский / русская','I\'m Russian','Я росіянин / росіянка','Jestem Rosjaninem/-nką','Sono russo/a']},
+ {kr:'어디에서 왔어요?', cat:'intro', m:['Откуда вы?','Where are you from?','Звідки ви?','Skąd jesteś?','Di dove sei?']},
+ {kr:'몇 살이에요?', cat:'intro', m:['Сколько тебе лет?','How old are you?','Скільки тобі років?','Ile masz lat?','Quanti anni hai?']},
+ {kr:'저는 학생이에요', cat:'intro', m:['Я студент','I\'m a student','Я студент','Jestem studentem','Sono studente']},
+ {kr:'취미가 뭐예요?', cat:'intro', m:['Какое у тебя хобби?','What\'s your hobby?','Яке у тебе хобі?','Jakie masz hobby?','Qual è il tuo hobby?']},
+ {kr:'한국어를 배우고 있어요', cat:'intro', m:['Я изучаю корейский','I\'m learning Korean','Я вивчаю корейську','Uczę się koreańskiego','Sto imparando il coreano']},
+
+ {kr:'이게 뭐예요?', cat:'quest', m:['Что это?','What is this?','Що це?','Co to jest?','Cos\'è questo?']},
+ {kr:'어디예요?', cat:'quest', m:['Где это?','Where is it?','Де це?','Gdzie to jest?','Dov\'è?']},
+ {kr:'언제예요?', cat:'quest', m:['Когда это?','When is it?','Коли це?','Kiedy to jest?','Quando?']},
+ {kr:'왜요?', cat:'quest', m:['Почему?','Why?','Чому?','Dlaczego?','Perché?']},
+ {kr:'어떻게 해요?', cat:'quest', m:['Как это сделать?','How do I do this?','Як це зробити?','Jak to zrobić?','Come si fa?']},
+ {kr:'누구예요?', cat:'quest', m:['Кто это?','Who is it?','Хто це?','Kto to jest?','Chi è?']},
+ {kr:'얼마예요?', cat:'quest', m:['Сколько стоит?','How much is it?','Скільки коштує?','Ile to kosztuje?','Quanto costa?']},
+ {kr:'화장실이 어디예요?', cat:'quest', m:['Где туалет?','Where is the bathroom?','Де туалет?','Gdzie jest toaleta?','Dov\'è il bagno?']},
+ {kr:'도와주세요', cat:'quest', m:['Помогите, пожалуйста','Please help me','Допоможіть, будь ласка','Proszę pomóż','Aiutami per favore']},
+ {kr:'이해가 안 돼요', cat:'quest', m:['Я не понимаю','I don\'t understand','Я не розумію','Nie rozumiem','Non capisco']},
+
+ {kr:'배고파요', cat:'food', m:['Я голоден','I\'m hungry','Я голодний','Jestem głodny','Ho fame']},
+ {kr:'목말라요', cat:'food', m:['Я хочу пить','I\'m thirsty','Я хочу пити','Chce mi się pić','Ho sete']},
+ {kr:'맛있어요', cat:'food', m:['Вкусно','It\'s delicious','Смачно','Pyszne','È delizioso']},
+ {kr:'맛없어요', cat:'food', m:['Невкусно','It\'s not tasty','Несмачно','Niesmaczne','Non è buono']},
+ {kr:'물 주세요', cat:'food', m:['Дайте воды, пожалуйста','Water, please','Дайте води, будь ласка','Poproszę wodę','Acqua, per favore']},
+ {kr:'계산해 주세요', cat:'food', m:['Счёт, пожалуйста','Check, please','Рахунок, будь ласка','Poproszę rachunek','Il conto, per favore']},
+ {kr:'잘 먹겠습니다', cat:'food', m:['Приятного аппетита (перед едой)','Thanks for the meal (before eating)','Смачного (перед їжею)','Smacznego (przed jedzeniem)','Buon appetito']},
+ {kr:'잘 먹었습니다', cat:'food', m:['Спасибо за еду (после еды)','Thanks for the meal (after eating)','Дякую за їжу (після їжі)','Dziękuję za posiłek (po jedzeniu)','Grazie per il pasto']},
+ {kr:'메뉴 주세요', cat:'food', m:['Дайте меню','Menu, please','Дайте меню','Poproszę menu','Il menù, per favore']},
+ {kr:'매워요', cat:'food', m:['Остро','It\'s spicy','Гостро','Ostre','È piccante']},
+
+ {kr:'지금 몇 시예요?', cat:'time', m:['Сколько сейчас времени?','What time is it?','Скільки зараз часу?','Która jest godzina?','Che ore sono?']},
+ {kr:'오늘은 며칠이에요?', cat:'time', m:['Какое сегодня число?','What\'s today\'s date?','Яке сьогодні число?','Jaka jest dzisiaj data?','Che giorno è oggi?']},
+ {kr:'내일 봐요', cat:'time', m:['Увидимся завтра','See you tomorrow','Побачимось завтра','Do zobaczenia jutro','Ci vediamo domani']},
+ {kr:'오늘', cat:'time', m:['Сегодня','Today','Сьогодні','Dzisiaj','Oggi']},
+ {kr:'내일', cat:'time', m:['Завтра','Tomorrow','Завтра','Jutro','Domani']},
+ {kr:'어제', cat:'time', m:['Вчера','Yesterday','Вчора','Wczoraj','Ieri']},
+ {kr:'지금', cat:'time', m:['Сейчас','Now','Зараз','Teraz','Adesso']},
+ {kr:'나중에 봐요', cat:'time', m:['Увидимся позже','See you later','Побачимось пізніше','Do zobaczenia później','A dopo']},
+
+ {kr:'기뻐요', cat:'emo', m:['Я рад','I\'m happy','Я радий','Cieszę się','Sono felice']},
+ {kr:'슬퍼요', cat:'emo', m:['Мне грустно','I\'m sad','Мені сумно','Jest mi smutno','Sono triste']},
+ {kr:'화가 나요', cat:'emo', m:['Я злюсь','I\'m angry','Я злюся','Jestem zły','Sono arrabbiato']},
+ {kr:'피곤해요', cat:'emo', m:['Я устал','I\'m tired','Я втомився','Jestem zmęczony','Sono stanco']},
+ {kr:'무서워요', cat:'emo', m:['Мне страшно','I\'m scared','Мені страшно','Boję się','Ho paura']},
+ {kr:'사랑해요', cat:'emo', m:['Я тебя люблю','I love you','Я тебе кохаю','Kocham cię','Ti amo']},
+ {kr:'좋아해요', cat:'emo', m:['Мне нравится','I like it','Мені подобається','Podoba mi się','Mi piace']},
+ {kr:'걱정하지 마세요', cat:'emo', m:['Не волнуйтесь','Don\'t worry','Не хвилюйтеся','Nie martw się','Non preoccuparti']},
+
+ {kr:'공항이 어디예요?', cat:'travel', m:['Где аэропорт?','Where is the airport?','Де аеропорт?','Gdzie jest lotnisko?','Dov\'è l\'aeroporto?']},
+ {kr:'호텔을 예약했어요', cat:'travel', m:['Я забронировал отель','I booked a hotel','Я забронював готель','Zarezerwowałem hotel','Ho prenotato un hotel']},
+ {kr:'길을 잃었어요', cat:'travel', m:['Я заблудился','I\'m lost','Я заблукав','Zgubiłem się','Mi sono perso']},
+ {kr:'이 버스는 어디로 가요?', cat:'travel', m:['Куда идёт этот автобус?','Where does this bus go?','Куди їде цей автобус?','Dokąd jedzie ten autobus?','Dove va questo autobus?']},
+ {kr:'표를 사고 싶어요', cat:'travel', m:['Я хочу купить билет','I want to buy a ticket','Я хочу купити квиток','Chcę kupić bilet','Voglio comprare un biglietto']},
+ {kr:'여권을 보여주세요', cat:'travel', m:['Покажите паспорт, пожалуйста','Please show your passport','Покажіть паспорт, будь ласка','Proszę pokazać paszport','Mostri il passaporto, per favore']},
+ {kr:'사진 찍어도 돼요?', cat:'travel', m:['Можно сфотографировать?','May I take a photo?','Можна сфотографувати?','Czy mogę zrobić zdjęcie?','Posso fare una foto?']},
+ {kr:'천천히 말해 주세요', cat:'travel', m:['Говорите медленнее, пожалуйста','Please speak slowly','Говоріть повільніше, будь ласка','Proszę mówić wolniej','Parla più lentamente, per favore']},
+
+ {kr:'도와주세요!', cat:'emerg', m:['Помогите!','Help!','Допоможіть!','Pomocy!','Aiuto!']},
+ {kr:'경찰을 불러주세요', cat:'emerg', m:['Вызовите полицию','Call the police','Викличте поліцію','Proszę wezwać policję','Chiami la polizia']},
+ {kr:'의사가 필요해요', cat:'emerg', m:['Мне нужен врач','I need a doctor','Мені потрібен лікар','Potrzebuję lekarza','Ho bisogno di un medico']},
+ {kr:'불이야!', cat:'emerg', m:['Пожар!','Fire!','Пожежа!','Pożar!','Al fuoco!']},
+ {kr:'아파요', cat:'emerg', m:['Мне больно','It hurts','Мені болить','Boli mnie','Mi fa male']},
+ {kr:'구급차를 불러주세요', cat:'emerg', m:['Вызовите скорую','Call an ambulance','Викличте швидку','Proszę wezwać karetkę','Chiami un\'ambulanza']},
+
+ {kr:'화이팅!', cat:'bye', m:['Удачи!','Good luck!','Удачі!','Powodzenia!','Buona fortuna!']},
+ {kr:'행복하세요', cat:'bye', m:['Будьте счастливы','Be happy','Будьте щасливі','Bądź szczęśliwy','Sii felice']},
+ {kr:'건강하세요', cat:'bye', m:['Будьте здоровы','Be healthy','Будьте здорові','Bądź zdrowy','Stai bene']},
+ {kr:'축하해요', cat:'bye', m:['Поздравляю','Congratulations','Вітаю','Gratulacje','Congratulazioni']},
+ {kr:'연락할게요', cat:'bye', m:['Я свяжусь с тобой','I\'ll contact you','Я зв\'яжуся з тобою','Skontaktuję się z tobą','Ti contatterò']},
+ {kr:'다음에 봐요', cat:'bye', m:['До встречи','See you next time','До зустрічі','Do zobaczenia następnym razem','Ci vediamo la prossima volta']},
+ {kr:'힘내세요', cat:'bye', m:['Держись / не падай духом','Cheer up / stay strong','Тримайся','Trzymaj się','Forza']},
+ {kr:'수고하세요', cat:'bye', m:['Хорошей работы (говорят коллеге)','Good work (said to a colleague)','Гарної роботи','Powodzenia w pracy','Buon lavoro']},
+ {kr:'수고하셨습니다', cat:'bye', m:['Спасибо за труд (после работы)','Thanks for your hard work (after)','Дякую за працю','Dziękuję za pracę','Grazie per il lavoro']},
+ {kr:'조심하세요', cat:'bye', m:['Будьте осторожны','Be careful','Будьте обережні','Uważaj','Stai attento']},
+ {kr:'건배', cat:'bye', m:['Ваше здоровье! (тост)','Cheers! (toast)','Будьмо! (тост)','Na zdrowie! (toast)','Salute! (brindisi)']},
+
+ {kr:'일', cat:'num', m:['один (кит.-кор.)','one (Sino-Korean)','один (кит.-кор.)','jeden (chińsko-koreański)','uno (sino-coreano)']},
+ {kr:'이', cat:'num', m:['два (кит.-кор.)','two (Sino-Korean)','два (кит.-кор.)','dwa (chińsko-koreański)','due (sino-coreano)']},
+ {kr:'삼', cat:'num', m:['три (кит.-кор.)','three (Sino-Korean)','три (кит.-кор.)','trzy (chińsko-koreański)','tre (sino-coreano)']},
+ {kr:'사', cat:'num', m:['четыре (кит.-кор.)','four (Sino-Korean)','чотири (кит.-кор.)','cztery (chińsko-koreański)','quattro (sino-coreano)']},
+ {kr:'오', cat:'num', m:['пять (кит.-кор.)','five (Sino-Korean)','п\'ять (кит.-кор.)','pięć (chińsko-koreański)','cinque (sino-coreano)']},
+ {kr:'육', cat:'num', m:['шесть (кит.-кор.)','six (Sino-Korean)','шість (кит.-кор.)','sześć (chińsko-koreański)','sei (sino-coreano)']},
+ {kr:'칠', cat:'num', m:['семь (кит.-кор.)','seven (Sino-Korean)','сім (кит.-кор.)','siedem (chińsko-koreański)','sette (sino-coreano)']},
+ {kr:'팔', cat:'num', m:['восемь (кит.-кор.)','eight (Sino-Korean)','вісім (кит.-кор.)','osiem (chińsko-koreański)','otto (sino-coreano)']},
+ {kr:'구', cat:'num', m:['девять (кит.-кор.)','nine (Sino-Korean)','дев\'ять (кит.-кор.)','dziewięć (chińsko-koreański)','nove (sino-coreano)']},
+ {kr:'십', cat:'num', m:['десять (кит.-кор.)','ten (Sino-Korean)','десять (кит.-кор.)','dziesięć (chińsko-koreański)','dieci (sino-coreano)']},
+ {kr:'십일', cat:'num', m:['одиннадцать','eleven','одинадцять','jedenaście','undici']},
+ {kr:'십이', cat:'num', m:['двенадцать','twelve','дванадцять','dwanaście','dodici']},
+ {kr:'이십', cat:'num', m:['двадцать','twenty','двадцять','dwadzieścia','venti']},
+ {kr:'백', cat:'num', m:['сто','one hundred','сто','sto','cento']},
+ {kr:'천', cat:'num', m:['тысяча','one thousand','тисяча','tysiąc','mille']},
+ {kr:'하나', cat:'num', m:['один (кор.)','one (native Korean)','один (кор.)','jeden (rodzimy koreański)','uno (coreano nativo)']},
+ {kr:'둘', cat:'num', m:['два (кор.)','two (native Korean)','два (кор.)','dwa (rodzimy koreański)','due (coreano nativo)']},
+ {kr:'셋', cat:'num', m:['три (кор.)','three (native Korean)','три (кор.)','trzy (rodzimy koreański)','tre (coreano nativo)']},
+ {kr:'넷', cat:'num', m:['четыре (кор.)','four (native Korean)','чотири (кор.)','cztery (rodzimy koreański)','quattro (coreano nativo)']},
+ {kr:'다섯', cat:'num', m:['пять (кор.)','five (native Korean)','п\'ять (кор.)','pięć (rodzimy koreański)','cinque (coreano nativo)']},
+ {kr:'여섯', cat:'num', m:['шесть (кор.)','six (native Korean)','шість (кор.)','sześć (rodzimy koreański)','sei (coreano nativo)']},
+ {kr:'일곱', cat:'num', m:['семь (кор.)','seven (native Korean)','сім (кор.)','siedem (rodzimy koreański)','sette (coreano nativo)']},
+ {kr:'여덟', cat:'num', m:['восемь (кор.)','eight (native Korean)','вісім (кор.)','osiem (rodzimy koreański)','otto (coreano nativo)']},
+ {kr:'아홉', cat:'num', m:['девять (кор.)','nine (native Korean)','дев\'ять (кор.)','dziewięć (rodzimy koreański)','nove (coreano nativo)']},
+ {kr:'열', cat:'num', m:['десять (кор.)','ten (native Korean)','десять (кор.)','dziesięć (rodzimy koreański)','dieci (coreano nativo)']},
+
+ {kr:'월요일', cat:'days', m:['Понедельник','Monday','Понеділок','Poniedziałek','Lunedì']},
+ {kr:'화요일', cat:'days', m:['Вторник','Tuesday','Вівторок','Wtorek','Martedì']},
+ {kr:'수요일', cat:'days', m:['Среда','Wednesday','Середа','Środa','Mercoledì']},
+ {kr:'목요일', cat:'days', m:['Четверг','Thursday','Четвер','Czwartek','Giovedì']},
+ {kr:'금요일', cat:'days', m:['Пятница','Friday','П\'ятниця','Piątek','Venerdì']},
+ {kr:'토요일', cat:'days', m:['Суббота','Saturday','Субота','Sobota','Sabato']},
+ {kr:'일요일', cat:'days', m:['Воскресенье','Sunday','Неділя','Niedziela','Domenica']},
+
+ {kr:'일월', cat:'months', m:['Январь','January','Січень','Styczeń','Gennaio']},
+ {kr:'이월', cat:'months', m:['Февраль','February','Лютий','Luty','Febbraio']},
+ {kr:'삼월', cat:'months', m:['Март','March','Березень','Marzec','Marzo']},
+ {kr:'사월', cat:'months', m:['Апрель','April','Квітень','Kwiecień','Aprile']},
+ {kr:'오월', cat:'months', m:['Май','May','Травень','Maj','Maggio']},
+ {kr:'유월', cat:'months', m:['Июнь','June','Червень','Czerwiec','Giugno']},
+ {kr:'칠월', cat:'months', m:['Июль','July','Липень','Lipiec','Luglio']},
+ {kr:'팔월', cat:'months', m:['Август','August','Серпень','Sierpień','Agosto']},
+ {kr:'구월', cat:'months', m:['Сентябрь','September','Вересень','Wrzesień','Settembre']},
+ {kr:'시월', cat:'months', m:['Октябрь','October','Жовтень','Październik','Ottobre']},
+ {kr:'십일월', cat:'months', m:['Ноябрь','November','Листопад','Listopad','Novembre']},
+ {kr:'십이월', cat:'months', m:['Декабрь','December','Грудень','Grudzień','Dicembre']},
+
+ {kr:'빨간색', cat:'colors', m:['Красный','Red','Червоний','Czerwony','Rosso']},
+ {kr:'주황색', cat:'colors', m:['Оранжевый','Orange','Помаранчевий','Pomarańczowy','Arancione']},
+ {kr:'노란색', cat:'colors', m:['Жёлтый','Yellow','Жовтий','Żółty','Giallo']},
+ {kr:'초록색', cat:'colors', m:['Зелёный','Green','Зелений','Zielony','Verde']},
+ {kr:'파란색', cat:'colors', m:['Синий','Blue','Синій','Niebieski','Blu']},
+ {kr:'남색', cat:'colors', m:['Тёмно-синий','Navy','Темно-синій','Granatowy','Blu scuro']},
+ {kr:'보라색', cat:'colors', m:['Фиолетовый','Purple','Фіолетовий','Fioletowy','Viola']},
+ {kr:'분홍색', cat:'colors', m:['Розовый','Pink','Рожевий','Różowy','Rosa']},
+ {kr:'하얀색', cat:'colors', m:['Белый','White','Білий','Biały','Bianco']},
+ {kr:'검은색', cat:'colors', m:['Чёрный','Black','Чорний','Czarny','Nero']},
+ {kr:'회색', cat:'colors', m:['Серый','Gray','Сірий','Szary','Grigio']},
+ {kr:'갈색', cat:'colors', m:['Коричневый','Brown','Коричневий','Brązowy','Marrone']},
+
+ {kr:'가족', cat:'family', m:['Семья','Family','Сім\'я','Rodzina','Famiglia']},
+ {kr:'아버지', cat:'family', m:['Отец','Father','Батько','Ojciec','Padre']},
+ {kr:'어머니', cat:'family', m:['Мать','Mother','Мати','Matka','Madre']},
+ {kr:'아들', cat:'family', m:['Сын','Son','Син','Syn','Figlio']},
+ {kr:'딸', cat:'family', m:['Дочь','Daughter','Донька','Córka','Figlia']},
+ {kr:'형', cat:'family', m:['Старший брат (говорит младший брат)','Older brother (for a younger brother)','Старший брат (каже молодший брат)','Starszy brat (mówi młodszy brat)','Fratello maggiore (detto da un fratello)']},
+ {kr:'누나', cat:'family', m:['Старшая сестра (говорит младший брат)','Older sister (for a younger brother)','Старша сестра (каже молодший брат)','Starsza siostra (mówi młodszy brat)','Sorella maggiore (detto da un fratello)']},
+ {kr:'남동생', cat:'family', m:['Младший брат','Younger brother','Молодший брат','Młodszy brat','Fratello minore']},
+ {kr:'여동생', cat:'family', m:['Младшая сестра','Younger sister','Молодша сестра','Młodsza siostra','Sorella minore']},
+ {kr:'할아버지', cat:'family', m:['Дедушка','Grandfather','Дідусь','Dziadek','Nonno']},
+ {kr:'할머니', cat:'family', m:['Бабушка','Grandmother','Бабуся','Babcia','Nonna']},
+ {kr:'삼촌', cat:'family', m:['Дядя','Uncle','Дядько','Wujek','Zio']},
+ {kr:'이모', cat:'family', m:['Тётя (со стороны матери)','Aunt (mother\'s side)','Тітка (з боку матері)','Ciotka (ze strony matki)','Zia (parte materna)']},
+ {kr:'남편', cat:'family', m:['Муж','Husband','Чоловік','Mąż','Marito']},
+ {kr:'아내', cat:'family', m:['Жена','Wife','Дружина','Żona','Moglie']},
+
+ {kr:'머리', cat:'body', m:['Голова','Head','Голова','Głowa','Testa']},
+ {kr:'얼굴', cat:'body', m:['Лицо','Face','Обличчя','Twarz','Viso']},
+ {kr:'눈', cat:'body', m:['Глаз','Eye','Око','Oko','Occhio']},
+ {kr:'코', cat:'body', m:['Нос','Nose','Ніс','Nos','Naso']},
+ {kr:'입', cat:'body', m:['Рот','Mouth','Рот','Usta','Bocca']},
+ {kr:'귀', cat:'body', m:['Ухо','Ear','Вухо','Ucho','Orecchio']},
+ {kr:'목', cat:'body', m:['Шея','Neck','Шия','Szyja','Collo']},
+ {kr:'어깨', cat:'body', m:['Плечо','Shoulder','Плече','Ramię','Spalla']},
+ {kr:'팔', cat:'body', m:['Рука (от плеча)','Arm','Рука (від плеча)','Ramię (ręka)','Braccio']},
+ {kr:'손', cat:'body', m:['Кисть руки','Hand','Кисть руки','Dłoń','Mano']},
+ {kr:'손가락', cat:'body', m:['Палец руки','Finger','Палець руки','Palec u ręki','Dito della mano']},
+ {kr:'다리', cat:'body', m:['Нога','Leg','Нога','Noga','Gamba']},
+ {kr:'발', cat:'body', m:['Стопа','Foot','Стопа','Stopa','Piede']},
+ {kr:'배', cat:'body', m:['Живот','Stomach','Живіт','Brzuch','Pancia']},
+ {kr:'등', cat:'body', m:['Спина','Back','Спина','Plecy','Schiena']},
+ {kr:'가슴', cat:'body', m:['Грудь','Chest','Груди','Klatka piersiowa','Petto']},
+ {kr:'무릎', cat:'body', m:['Колено','Knee','Коліно','Kolano','Ginocchio']},
+ {kr:'허리', cat:'body', m:['Талия','Waist','Талія','Talia','Vita']},
+ {kr:'이', cat:'body', m:['Зубы','Teeth','Зуби','Zęby','Denti']},
+ {kr:'머리카락', cat:'body', m:['Волосы','Hair','Волосся','Włosy','Capelli']},
+
+ {kr:'개', cat:'animals', m:['Собака','Dog','Собака','Pies','Cane']},
+ {kr:'고양이', cat:'animals', m:['Кошка','Cat','Кіт','Kot','Gatto']},
+ {kr:'새', cat:'animals', m:['Птица','Bird','Птах','Ptak','Uccello']},
+ {kr:'물고기', cat:'animals', m:['Рыба','Fish','Риба','Ryba','Pesce']},
+ {kr:'말', cat:'animals', m:['Лошадь','Horse','Кінь','Koń','Cavallo']},
+ {kr:'소', cat:'animals', m:['Корова','Cow','Корова','Krowa','Mucca']},
+ {kr:'돼지', cat:'animals', m:['Свинья','Pig','Свиня','Świnia','Maiale']},
+ {kr:'양', cat:'animals', m:['Овца','Sheep','Вівця','Owca','Pecora']},
+ {kr:'닭', cat:'animals', m:['Курица','Chicken','Курка','Kura','Pollo']},
+ {kr:'호랑이', cat:'animals', m:['Тигр','Tiger','Тигр','Tygrys','Tigre']},
+ {kr:'사자', cat:'animals', m:['Лев','Lion','Лев','Lew','Leone']},
+ {kr:'코끼리', cat:'animals', m:['Слон','Elephant','Слон','Słoń','Elefante']},
+ {kr:'곰', cat:'animals', m:['Медведь','Bear','Ведмідь','Niedźwiedź','Orso']},
+ {kr:'토끼', cat:'animals', m:['Кролик','Rabbit','Кролик','Królik','Coniglio']},
+ {kr:'원숭이', cat:'animals', m:['Обезьяна','Monkey','Мавпа','Małpa','Scimmia']},
+ {kr:'여우', cat:'animals', m:['Лиса','Fox','Лисиця','Lis','Volpe']},
+ {kr:'늑대', cat:'animals', m:['Волк','Wolf','Вовк','Wilk','Lupo']},
+ {kr:'뱀', cat:'animals', m:['Змея','Snake','Змія','Wąż','Serpente']},
+ {kr:'개구리', cat:'animals', m:['Лягушка','Frog','Жаба','Żaba','Rana']},
+ {kr:'나비', cat:'animals', m:['Бабочка','Butterfly','Метелик','Motyl','Farfalla']},
+
+ {kr:'날씨', cat:'weather', m:['Погода','Weather','Погода','Pogoda','Meteo']},
+ {kr:'비', cat:'weather', m:['Дождь','Rain','Дощ','Deszcz','Pioggia']},
+ {kr:'눈', cat:'weather', m:['Снег','Snow','Сніг','Śnieg','Neve']},
+ {kr:'바람', cat:'weather', m:['Ветер','Wind','Вітер','Wiatr','Vento']},
+ {kr:'구름', cat:'weather', m:['Облако','Cloud','Хмара','Chmura','Nuvola']},
+ {kr:'태양', cat:'weather', m:['Солнце','Sun','Сонце','Słońce','Sole']},
+ {kr:'맑아요', cat:'weather', m:['Ясно','It\'s clear','Ясно','Jest pogodnie','È sereno']},
+ {kr:'흐려요', cat:'weather', m:['Пасмурно','It\'s cloudy','Похмуро','Jest pochmurno','È nuvoloso']},
+ {kr:'더워요', cat:'weather', m:['Жарко','It\'s hot','Спекотно','Jest gorąco','Fa caldo']},
+ {kr:'추워요', cat:'weather', m:['Холодно','It\'s cold','Холодно','Jest zimno','Fa freddo']},
+
+ {kr:'선생님', cat:'jobs', m:['Учитель','Teacher','Вчитель','Nauczyciel','Insegnante']},
+ {kr:'의사', cat:'jobs', m:['Врач','Doctor','Лікар','Lekarz','Medico']},
+ {kr:'간호사', cat:'jobs', m:['Медсестра','Nurse','Медсестра','Pielęgniarka','Infermiere']},
+ {kr:'경찰관', cat:'jobs', m:['Полицейский','Police officer','Поліцейський','Policjant','Poliziotto']},
+ {kr:'소방관', cat:'jobs', m:['Пожарный','Firefighter','Пожежник','Strażak','Pompiere']},
+ {kr:'요리사', cat:'jobs', m:['Повар','Cook','Кухар','Kucharz','Cuoco']},
+ {kr:'변호사', cat:'jobs', m:['Адвокат','Lawyer','Адвокат','Prawnik','Avvocato']},
+ {kr:'회사원', cat:'jobs', m:['Офисный работник','Office worker','Офісний працівник','Pracownik biurowy','Impiegato']},
+ {kr:'학생', cat:'jobs', m:['Студент','Student','Студент','Student','Studente']},
+ {kr:'운전기사', cat:'jobs', m:['Водитель','Driver','Водій','Kierowca','Autista']},
+ {kr:'예술가', cat:'jobs', m:['Художник','Artist','Митець','Artysta','Artista']},
+ {kr:'가수', cat:'jobs', m:['Певец','Singer','Співак','Piosenkarz','Cantante']},
+ {kr:'배우', cat:'jobs', m:['Актёр','Actor','Актор','Aktor','Attore']},
+ {kr:'농부', cat:'jobs', m:['Фермер','Farmer','Фермер','Rolnik','Contadino']},
+ {kr:'엔지니어', cat:'jobs', m:['Инженер','Engineer','Інженер','Inżynier','Ingegnere']},
+
+ {kr:'옷', cat:'clothes', m:['Одежда','Clothes','Одяг','Ubranie','Vestiti']},
+ {kr:'셔츠', cat:'clothes', m:['Рубашка','Shirt','Сорочка','Koszula','Camicia']},
+ {kr:'바지', cat:'clothes', m:['Брюки','Pants','Штани','Spodnie','Pantaloni']},
+ {kr:'치마', cat:'clothes', m:['Юбка','Skirt','Спідниця','Spódnica','Gonna']},
+ {kr:'원피스', cat:'clothes', m:['Платье','Dress','Сукня','Sukienka','Vestito']},
+ {kr:'신발', cat:'clothes', m:['Обувь','Shoes','Взуття','Buty','Scarpe']},
+ {kr:'양말', cat:'clothes', m:['Носки','Socks','Шкарпетки','Skarpetki','Calzini']},
+ {kr:'모자', cat:'clothes', m:['Шапка','Hat','Шапка','Czapka','Cappello']},
+ {kr:'코트', cat:'clothes', m:['Пальто','Coat','Пальто','Płaszcz','Cappotto']},
+ {kr:'장갑', cat:'clothes', m:['Перчатки','Gloves','Рукавички','Rękawiczki','Guanti']},
+ {kr:'목도리', cat:'clothes', m:['Шарф','Scarf','Шарф','Szalik','Sciarpa']},
+ {kr:'가방', cat:'clothes', m:['Сумка','Bag','Сумка','Torba','Borsa']},
+
+ {kr:'집', cat:'house', m:['Дом','House','Будинок','Dom','Casa']},
+ {kr:'방', cat:'house', m:['Комната','Room','Кімната','Pokój','Stanza']},
+ {kr:'침대', cat:'house', m:['Кровать','Bed','Ліжко','Łóżko','Letto']},
+ {kr:'의자', cat:'house', m:['Стул','Chair','Стілець','Krzesło','Sedia']},
+ {kr:'책상', cat:'house', m:['Стол','Desk','Стіл','Biurko','Scrivania']},
+ {kr:'소파', cat:'house', m:['Диван','Sofa','Диван','Sofa','Divano']},
+ {kr:'창문', cat:'house', m:['Окно','Window','Вікно','Okno','Finestra']},
+ {kr:'문', cat:'house', m:['Дверь','Door','Двері','Drzwi','Porta']},
+ {kr:'부엌', cat:'house', m:['Кухня','Kitchen','Кухня','Kuchnia','Cucina']},
+ {kr:'화장실', cat:'house', m:['Ванная / туалет','Bathroom','Ванна / туалет','Łazienka','Bagno']},
+ {kr:'거실', cat:'house', m:['Гостиная','Living room','Вітальня','Salon','Soggiorno']},
+ {kr:'냉장고', cat:'house', m:['Холодильник','Fridge','Холодильник','Lodówka','Frigorifero']},
+ {kr:'텔레비전', cat:'house', m:['Телевизор','TV','Телевізор','Telewizor','Televisore']},
+ {kr:'컴퓨터', cat:'house', m:['Компьютер','Computer','Комп\'ютер','Komputer','Computer']},
+ {kr:'전화', cat:'house', m:['Телефон','Phone','Телефон','Telefon','Telefono']},
+
+ {kr:'자동차', cat:'transport', m:['Машина','Car','Автомобіль','Samochód','Auto']},
+ {kr:'버스', cat:'transport', m:['Автобус','Bus','Автобус','Autobus','Autobus']},
+ {kr:'지하철', cat:'transport', m:['Метро','Subway','Метро','Metro','Metropolitana']},
+ {kr:'기차', cat:'transport', m:['Поезд','Train','Потяг','Pociąg','Treno']},
+ {kr:'비행기', cat:'transport', m:['Самолёт','Airplane','Літак','Samolot','Aereo']},
+ {kr:'배', cat:'transport', m:['Корабль','Ship','Корабель','Statek','Nave']},
+ {kr:'자전거', cat:'transport', m:['Велосипед','Bicycle','Велосипед','Rower','Bicicletta']},
+ {kr:'택시', cat:'transport', m:['Такси','Taxi','Таксі','Taksówka','Taxi']},
+ {kr:'오토바이', cat:'transport', m:['Мотоцикл','Motorcycle','Мотоцикл','Motocykl','Motocicletta']},
+ {kr:'걸어서', cat:'transport', m:['Пешком','On foot','Пішки','Pieszo','A piedi']},
+
+ {kr:'산', cat:'nature', m:['Гора','Mountain','Гора','Góra','Montagna']},
+ {kr:'바다', cat:'nature', m:['Море','Sea','Море','Morze','Mare']},
+ {kr:'강', cat:'nature', m:['Река','River','Річка','Rzeka','Fiume']},
+ {kr:'호수', cat:'nature', m:['Озеро','Lake','Озеро','Jezioro','Lago']},
+ {kr:'나무', cat:'nature', m:['Дерево','Tree','Дерево','Drzewo','Albero']},
+ {kr:'꽃', cat:'nature', m:['Цветок','Flower','Квітка','Kwiat','Fiore']},
+ {kr:'풀', cat:'nature', m:['Трава','Grass','Трава','Trawa','Erba']},
+ {kr:'하늘', cat:'nature', m:['Небо','Sky','Небо','Niebo','Cielo']},
+ {kr:'별', cat:'nature', m:['Звезда','Star','Зірка','Gwiazda','Stella']},
+ {kr:'달', cat:'nature', m:['Луна','Moon','Місяць','Księżyc','Luna']},
+ {kr:'돌', cat:'nature', m:['Камень','Stone','Камінь','Kamień','Pietra']},
+ {kr:'섬', cat:'nature', m:['Остров','Island','Острів','Wyspa','Isola']},
+
+ {kr:'학교', cat:'places', m:['Школа','School','Школа','Szkoła','Scuola']},
+ {kr:'병원', cat:'places', m:['Больница','Hospital','Лікарня','Szpital','Ospedale']},
+ {kr:'은행', cat:'places', m:['Банк','Bank','Банк','Bank','Banca']},
+ {kr:'시장', cat:'places', m:['Рынок','Market','Ринок','Targ','Mercato']},
+ {kr:'공원', cat:'places', m:['Парк','Park','Парк','Park','Parco']},
+ {kr:'도서관', cat:'places', m:['Библиотека','Library','Бібліотека','Biblioteka','Biblioteca']},
+ {kr:'우체국', cat:'places', m:['Почта','Post office','Пошта','Poczta','Ufficio postale']},
+ {kr:'식당', cat:'places', m:['Ресторан','Restaurant','Ресторан','Restauracja','Ristorante']},
+ {kr:'카페', cat:'places', m:['Кафе','Café','Кафе','Kawiarnia','Bar']},
+ {kr:'영화관', cat:'places', m:['Кинотеатр','Cinema','Кінотеатр','Kino','Cinema']},
+ {kr:'백화점', cat:'places', m:['Универмаг','Department store','Універмаг','Dom towarowy','Grande magazzino']},
+ {kr:'편의점', cat:'places', m:['Мини-маркет','Convenience store','Магазинчик','Sklep całodobowy','Minimarket']},
+ {kr:'서점', cat:'places', m:['Книжный магазин','Bookstore','Книгарня','Księgarnia','Libreria']},
+ {kr:'공항', cat:'places', m:['Аэропорт','Airport','Аеропорт','Lotnisko','Aeroporto']},
+ {kr:'역', cat:'places', m:['Станция','Station','Станція','Stacja','Stazione']},
+
+ {kr:'크다', cat:'adj', m:['Большой','Big','Великий','Duży','Grande']},
+ {kr:'작다', cat:'adj', m:['Маленький','Small','Малий','Mały','Piccolo']},
+ {kr:'길다', cat:'adj', m:['Длинный','Long','Довгий','Długi','Lungo']},
+ {kr:'짧다', cat:'adj', m:['Короткий','Short','Короткий','Krótki','Corto']},
+ {kr:'높다', cat:'adj', m:['Высокий','High','Високий','Wysoki','Alto']},
+ {kr:'낮다', cat:'adj', m:['Низкий','Low','Низький','Niski','Basso']},
+ {kr:'빠르다', cat:'adj', m:['Быстрый','Fast','Швидкий','Szybki','Veloce']},
+ {kr:'느리다', cat:'adj', m:['Медленный','Slow','Повільний','Wolny','Lento']},
+ {kr:'새롭다', cat:'adj', m:['Новый','New','Новий','Nowy','Nuovo']},
+ {kr:'오래되다', cat:'adj', m:['Старый (о вещах)','Old (things)','Старий (про речі)','Stary (o rzeczach)','Vecchio (cose)']},
+ {kr:'예쁘다', cat:'adj', m:['Красивый','Pretty','Гарний','Ładny','Bello']},
+ {kr:'잘생기다', cat:'adj', m:['Симпатичный (о мужчине)','Handsome','Гарний (про чоловіка)','Przystojny','Bello (uomo)']},
+ {kr:'무겁다', cat:'adj', m:['Тяжёлый','Heavy','Важкий','Ciężki','Pesante']},
+ {kr:'가볍다', cat:'adj', m:['Лёгкий','Light','Легкий','Lekki','Leggero']},
+ {kr:'쉽다', cat:'adj', m:['Лёгкий (простой)','Easy','Простий','Łatwy','Facile']},
+ {kr:'어렵다', cat:'adj', m:['Трудный','Difficult','Важкий (складний)','Trudny','Difficile']},
+ {kr:'재미있다', cat:'adj', m:['Интересный / забавный','Fun / interesting','Цікавий','Ciekawy / zabawny','Divertente']},
+ {kr:'지루하다', cat:'adj', m:['Скучный','Boring','Нудний','Nudny','Noioso']},
+ {kr:'조용하다', cat:'adj', m:['Тихий','Quiet','Тихий','Cichy','Silenzioso']},
+ {kr:'시끄럽다', cat:'adj', m:['Шумный','Noisy','Гучний','Głośny','Rumoroso']},
+ {kr:'깨끗하다', cat:'adj', m:['Чистый','Clean','Чистий','Czysty','Pulito']},
+ {kr:'더럽다', cat:'adj', m:['Грязный','Dirty','Брудний','Brudny','Sporco']},
+ {kr:'비싸다', cat:'adj', m:['Дорогой','Expensive','Дорогий','Drogi','Costoso']},
+ {kr:'싸다', cat:'adj', m:['Дешёвый','Cheap','Дешевий','Tani','Economico']},
+ {kr:'똑똑하다', cat:'adj', m:['Умный','Smart','Розумний','Mądry','Intelligente']},
+
+ {kr:'가다', cat:'verbs', m:['Идти','To go','Йти','Iść','Andare']},
+ {kr:'오다', cat:'verbs', m:['Приходить','To come','Приходити','Przyjść','Venire']},
+ {kr:'먹다', cat:'verbs', m:['Есть','To eat','Їсти','Jeść','Mangiare']},
+ {kr:'마시다', cat:'verbs', m:['Пить','To drink','Пити','Pić','Bere']},
+ {kr:'자다', cat:'verbs', m:['Спать','To sleep','Спати','Spać','Dormire']},
+ {kr:'일어나다', cat:'verbs', m:['Просыпаться','To wake up','Прокидатися','Wstawać','Svegliarsi']},
+ {kr:'보다', cat:'verbs', m:['Смотреть','To see','Дивитися','Widzieć','Vedere']},
+ {kr:'듣다', cat:'verbs', m:['Слушать','To hear','Слухати','Słuchać','Ascoltare']},
+ {kr:'말하다', cat:'verbs', m:['Говорить','To speak','Говорити','Mówić','Parlare']},
+ {kr:'읽다', cat:'verbs', m:['Читать','To read','Читати','Czytać','Leggere']},
+ {kr:'쓰다', cat:'verbs', m:['Писать','To write','Писати','Pisać','Scrivere']},
+ {kr:'걷다', cat:'verbs', m:['Идти пешком','To walk','Ходити пішки','Chodzić','Camminare']},
+ {kr:'뛰다', cat:'verbs', m:['Бежать','To run','Бігти','Biegać','Correre']},
+ {kr:'앉다', cat:'verbs', m:['Сидеть','To sit','Сидіти','Siedzieć','Sedersi']},
+ {kr:'서다', cat:'verbs', m:['Стоять','To stand','Стояти','Stać','Stare in piedi']},
+ {kr:'열다', cat:'verbs', m:['Открывать','To open','Відкривати','Otwierać','Aprire']},
+ {kr:'닫다', cat:'verbs', m:['Закрывать','To close','Закривати','Zamykać','Chiudere']},
+ {kr:'사다', cat:'verbs', m:['Покупать','To buy','Купувати','Kupować','Comprare']},
+ {kr:'팔다', cat:'verbs', m:['Продавать','To sell','Продавати','Sprzedawać','Vendere']},
+ {kr:'주다', cat:'verbs', m:['Давать','To give','Давати','Dawać','Dare']},
+ {kr:'받다', cat:'verbs', m:['Получать','To receive','Отримувати','Otrzymywać','Ricevere']},
+ {kr:'만들다', cat:'verbs', m:['Делать / создавать','To make','Робити / створювати','Robić / tworzyć','Fare / creare']},
+ {kr:'알다', cat:'verbs', m:['Знать','To know','Знати','Wiedzieć','Sapere']},
+ {kr:'모르다', cat:'verbs', m:['Не знать','To not know','Не знати','Nie wiedzieć','Non sapere']},
+ {kr:'좋아하다', cat:'verbs', m:['Любить (нравиться)','To like','Любити (подобатись)','Lubić','Piacere (amare)']},
+ {kr:'싫어하다', cat:'verbs', m:['Не любить','To dislike','Не любити','Nie lubić','Non piacere']},
+ {kr:'공부하다', cat:'verbs', m:['Учиться','To study','Навчатися','Uczyć się','Studiare']},
+ {kr:'일하다', cat:'verbs', m:['Работать','To work','Працювати','Pracować','Lavorare']},
+ {kr:'놀다', cat:'verbs', m:['Играть / развлекаться','To play','Гратися','Bawić się','Giocare']},
+ {kr:'쉬다', cat:'verbs', m:['Отдыхать','To rest','Відпочивати','Odpoczywać','Riposare']},
+
+ {kr:'이거 얼마예요?', cat:'shopping', m:['Сколько это стоит?','How much is this?','Скільки це коштує?','Ile to kosztuje?','Quanto costa questo?']},
+ {kr:'좀 더 싸게 해 주세요', cat:'shopping', m:['Сделайте, пожалуйста, подешевле','Please make it a bit cheaper','Зробіть, будь ласка, дешевше','Proszę taniej','Può farlo un po\' più economico?']},
+ {kr:'다른 색깔 있어요?', cat:'shopping', m:['Есть другой цвет?','Do you have another color?','Є інший колір?','Czy jest inny kolor?','Avete un altro colore?']},
+ {kr:'사이즈가 어떻게 되세요?', cat:'shopping', m:['Какой у вас размер?','What\'s your size?','Який у вас розмір?','Jaki masz rozmiar?','Qual è la tua taglia?']},
+ {kr:'입어 봐도 돼요?', cat:'shopping', m:['Можно примерить?','Can I try it on?','Можна поміряти?','Czy mogę przymierzyć?','Posso provarlo?']},
+ {kr:'카드 되나요?', cat:'shopping', m:['Можно картой?','Can I pay by card?','Можна карткою?','Czy mogę zapłacić kartą?','Posso pagare con la carta?']},
+ {kr:'현금으로 할게요', cat:'shopping', m:['Заплачу наличными','I\'ll pay cash','Заплачу готівкою','Zapłacę gotówką','Pagherò in contanti']},
+ {kr:'포장해 주세요', cat:'shopping', m:['Заверните, пожалуйста','Please wrap it','Загорніть, будь ласка','Proszę zapakować','Lo confezioni, per favore']},
+ {kr:'영수증 주세요', cat:'shopping', m:['Дайте чек, пожалуйста','Receipt, please','Дайте чек, будь ласка','Poproszę paragon','Lo scontrino, per favore']},
+ {kr:'교환하고 싶어요', cat:'shopping', m:['Я хочу обменять','I want to exchange this','Я хочу обміняти','Chcę to wymienić','Vorrei fare un cambio']},
+
+ {kr:'감기에 걸렸어요', cat:'health', m:['Я простудился','I have a cold','Я застудився','Jestem przeziębiony','Ho un raffreddore']},
+ {kr:'열이 나요', cat:'health', m:['У меня температура','I have a fever','У мене температура','Mam gorączkę','Ho la febbre']},
+ {kr:'머리가 아파요', cat:'health', m:['У меня болит голова','My head hurts','У мене болить голова','Boli mnie głowa','Mi fa male la testa']},
+ {kr:'배가 아파요', cat:'health', m:['У меня болит живот','My stomach hurts','У мене болить живіт','Boli mnie brzuch','Mi fa male la pancia']},
+ {kr:'약을 먹어야 해요', cat:'health', m:['Нужно принять лекарство','I need to take medicine','Треба випити ліки','Muszę wziąć lekarstwo','Devo prendere una medicina']},
+ {kr:'병원에 가야 해요', cat:'health', m:['Нужно пойти в больницу','I need to go to the hospital','Треба піти в лікарню','Muszę iść do szpitala','Devo andare in ospedale']},
+ {kr:'어지러워요', cat:'health', m:['У меня кружится голова','I feel dizzy','У мене паморочиться в голові','Kręci mi się w głowie','Mi gira la testa']},
+ {kr:'기침이 나요', cat:'health', m:['У меня кашель','I have a cough','У мене кашель','Mam kaszel','Ho la tosse']},
+ {kr:'알레르기가 있어요', cat:'health', m:['У меня аллергия','I have allergies','У мене алергія','Mam alergię','Ho delle allergie']},
+ {kr:'다쳤어요', cat:'health', m:['Я поранился','I got hurt','Я поранився','Zraniłem się','Mi sono fatto male']},
+ {kr:'괜찮아질 거예요', cat:'health', m:['Всё будет хорошо','You\'ll be okay','Все буде добре','Będzie dobrze','Andrà tutto bene']},
+ {kr:'푹 쉬세요', cat:'health', m:['Хорошенько отдохните','Get plenty of rest','Добре відпочиньте','Odpocznij dobrze','Riposati bene']},
+
+ {kr:'휴대폰', cat:'tech', m:['Мобильный телефон','Mobile phone','Мобільний телефон','Telefon komórkowy','Telefono cellulare']},
+ {kr:'인터넷', cat:'tech', m:['Интернет','Internet','Інтернет','Internet','Internet']},
+ {kr:'비밀번호', cat:'tech', m:['Пароль','Password','Пароль','Hasło','Password']},
+ {kr:'와이파이', cat:'tech', m:['Wi-Fi','Wi-Fi','Wi-Fi','Wi-Fi','Wi-Fi']},
+ {kr:'충전기', cat:'tech', m:['Зарядное устройство','Charger','Зарядний пристрій','Ładowarka','Caricabatterie']},
+ {kr:'배터리', cat:'tech', m:['Батарея','Battery','Батарея','Bateria','Batteria']},
+ {kr:'사진을 찍다', cat:'tech', m:['Фотографировать','To take a photo','Фотографувати','Robić zdjęcie','Fare una foto']},
+ {kr:'문자를 보내다', cat:'tech', m:['Отправить сообщение','To send a text','Надіслати повідомлення','Wysłać SMS','Inviare un messaggio']},
+ {kr:'전화하다', cat:'tech', m:['Звонить','To call','Телефонувати','Dzwonić','Chiamare']},
+ {kr:'다운로드하다', cat:'tech', m:['Скачивать','To download','Завантажувати','Pobierać','Scaricare']},
+
+ {kr:'축구', cat:'sport', m:['Футбол','Soccer','Футбол','Piłka nożna','Calcio']},
+ {kr:'야구', cat:'sport', m:['Бейсбол','Baseball','Бейсбол','Baseball','Baseball']},
+ {kr:'농구', cat:'sport', m:['Баскетбол','Basketball','Баскетбол','Koszykówka','Basket']},
+ {kr:'수영', cat:'sport', m:['Плавание','Swimming','Плавання','Pływanie','Nuoto']},
+ {kr:'태권도', cat:'sport', m:['Тхэквондо','Taekwondo','Тхеквондо','Taekwondo','Taekwondo']},
+ {kr:'달리기', cat:'sport', m:['Бег','Running','Біг','Bieganie','Corsa']},
+ {kr:'등산', cat:'sport', m:['Поход в горы','Hiking','Похід у гори','Wędrówka górska','Escursionismo']},
+ {kr:'요가', cat:'sport', m:['Йога','Yoga','Йога','Joga','Yoga']},
+ {kr:'운동하다', cat:'sport', m:['Заниматься спортом','To exercise','Займатися спортом','Ćwiczyć','Fare esercizio']},
+ {kr:'경기', cat:'sport', m:['Матч / игра','Game / match','Матч / гра','Mecz','Partita']},
+
+ {kr:'학교에 가요', cat:'school', m:['Иду в школу','I go to school','Йду до школи','Idę do szkoły','Vado a scuola']},
+ {kr:'숙제를 해요', cat:'school', m:['Делаю домашнее задание','I do homework','Роблю домашнє завдання','Odrabiam zadanie domowe','Faccio i compiti']},
+ {kr:'시험을 봐요', cat:'school', m:['Сдаю экзамен','I take a test','Складаю іспит','Zdaję egzamin','Faccio un esame']},
+ {kr:'책을 읽어요', cat:'school', m:['Читаю книгу','I read a book','Читаю книгу','Czytam książkę','Leggo un libro']},
+ {kr:'선생님께 질문해요', cat:'school', m:['Спрашиваю учителя','I ask the teacher','Питаю вчителя','Pytam nauczyciela','Chiedo all\'insegnante']},
+ {kr:'반 친구', cat:'school', m:['Одноклассник','Classmate','Однокласник','Kolega z klasy','Compagno di classe']},
+ {kr:'교실', cat:'school', m:['Класс (кабинет)','Classroom','Клас (кабінет)','Klasa (sala)','Aula']},
+ {kr:'방학', cat:'school', m:['Каникулы','School vacation','Канікули','Wakacje szkolne','Vacanze scolastiche']},
+ {kr:'졸업하다', cat:'school', m:['Заканчивать учёбу','To graduate','Закінчувати навчання','Kończyć szkołę','Diplomarsi']},
+ {kr:'입학하다', cat:'school', m:['Поступать в учебное заведение','To enroll','Вступати до навчального закладу','Zapisać się do szkoły','Iscriversi']},
+
+ {kr:'회사에 가요', cat:'work', m:['Иду в офис','I go to the office','Йду в офіс','Idę do biura','Vado in ufficio']},
+ {kr:'회의가 있어요', cat:'work', m:['У меня встреча','I have a meeting','У мене зустріч','Mam spotkanie','Ho una riunione']},
+ {kr:'출근하다', cat:'work', m:['Идти на работу','To go to work','Йти на роботу','Iść do pracy','Andare al lavoro']},
+ {kr:'퇴근하다', cat:'work', m:['Уходить с работы','To leave work','Йти з роботи','Wychodzić z pracy','Uscire dal lavoro']},
+ {kr:'월급', cat:'work', m:['Зарплата','Salary','Зарплата','Pensja','Stipendio']},
+ {kr:'휴가', cat:'work', m:['Отпуск','Vacation (leave)','Відпустка','Urlop','Ferie']},
+ {kr:'동료', cat:'work', m:['Коллега','Colleague','Колега','Kolega z pracy','Collega']},
+ {kr:'사장님', cat:'work', m:['Начальник','Boss','Начальник','Szef','Capo']},
+ {kr:'이력서', cat:'work', m:['Резюме','Resume','Резюме','CV','Curriculum']},
+ {kr:'면접', cat:'work', m:['Собеседование','Interview','Співбесіда','Rozmowa kwalifikacyjna','Colloquio']},
+
+ {kr:'설날', cat:'holiday', m:['Лунный Новый год','Lunar New Year','Місячний Новий рік','Koreański Nowy Rok','Capodanno lunare']},
+ {kr:'추석', cat:'holiday', m:['Чхусок (праздник урожая)','Chuseok (harvest festival)','Чхусок (свято врожаю)','Chuseok (święto plonów)','Chuseok (festa del raccolto)']},
+ {kr:'생일', cat:'holiday', m:['День рождения','Birthday','День народження','Urodziny','Compleanno']},
+ {kr:'크리스마스', cat:'holiday', m:['Рождество','Christmas','Різдво','Boże Narodzenie','Natale']},
+ {kr:'축제', cat:'holiday', m:['Фестиваль','Festival','Фестиваль','Festiwal','Festival']},
+ {kr:'새해 복 많이 받으세요', cat:'holiday', m:['С Новым годом','Happy New Year','З Новим роком','Szczęśliwego Nowego Roku','Buon anno']},
+ {kr:'생일 축하해요', cat:'holiday', m:['С днём рождения','Happy birthday','З днем народження','Wszystkiego najlepszego w dniu urodzin','Buon compleanno']},
+ {kr:'즐거운 명절 보내세요', cat:'holiday', m:['Хорошего праздника','Have a happy holiday','Гарного свята','Miłych świąt','Buone feste']},
+
+ {kr:'밥', cat:'kitchen', m:['Рис / еда','Rice / meal','Рис / їжа','Ryż / posiłek','Riso / pasto']},
+ {kr:'국', cat:'kitchen', m:['Суп','Soup','Суп','Zupa','Zuppa']},
+ {kr:'김치', cat:'kitchen', m:['Кимчи','Kimchi','Кімчі','Kimchi','Kimchi']},
+ {kr:'고기', cat:'kitchen', m:['Мясо','Meat','М\'ясо','Mięso','Carne']},
+ {kr:'채소', cat:'kitchen', m:['Овощи','Vegetables','Овочі','Warzywa','Verdure']},
+ {kr:'과일', cat:'kitchen', m:['Фрукты','Fruit','Фрукти','Owoce','Frutta']},
+ {kr:'빵', cat:'kitchen', m:['Хлеб','Bread','Хліб','Chleb','Pane']},
+ {kr:'우유', cat:'kitchen', m:['Молоко','Milk','Молоко','Mleko','Latte']},
+ {kr:'계란', cat:'kitchen', m:['Яйцо','Egg','Яйце','Jajko','Uovo']},
+ {kr:'소금', cat:'kitchen', m:['Соль','Salt','Сіль','Sól','Sale']},
+ {kr:'설탕', cat:'kitchen', m:['Сахар','Sugar','Цукор','Cukier','Zucchero']},
+ {kr:'젓가락', cat:'kitchen', m:['Палочки для еды','Chopsticks','Палички для їжі','Pałeczki','Bacchette']},
+ {kr:'커피', cat:'kitchen', m:['Кофе','Coffee','Кава','Kawa','Caffè']},
+ {kr:'차', cat:'kitchen', m:['Чай','Tea','Чай','Herbata','Tè']},
+ {kr:'주스', cat:'kitchen', m:['Сок','Juice','Сік','Sok','Succo']},
+ {kr:'맥주', cat:'kitchen', m:['Пиво','Beer','Пиво','Piwo','Birra']},
+ {kr:'라면', cat:'kitchen', m:['Рамён (лапша быстрого приготовления)','Ramyeon (instant noodles)','Рамьон (локшина швидкого приготування)','Ramyeon (makaron błyskawiczny)','Ramyeon (noodles istantanei)']},
+ {kr:'비빔밥', cat:'kitchen', m:['Пибимпаб (рис с овощами)','Bibimbap (mixed rice)','Пібімпап (рис з овочами)','Bibimbap (ryż z warzywami)','Bibimbap (riso misto)']},
+ {kr:'불고기', cat:'kitchen', m:['Пулькоги (маринованное мясо)','Bulgogi (marinated beef)','Пульгогі (маринована яловичина)','Bulgogi (marynowana wołowina)','Bulgogi (manzo marinato)']},
+ {kr:'김밥', cat:'kitchen', m:['Кимбап (рисовые роллы)','Gimbap (rice rolls)','Кімбап (рисові рулети)','Gimbap (rolki ryżowe)','Gimbap (involtini di riso)']},
+ {kr:'떡볶이', cat:'kitchen', m:['Ттокпокки (острые рисовые лепёшки)','Tteokbokki (spicy rice cakes)','Ттокпоккі (гострі рисові коржики)','Tteokbokki (pikantne kluski ryżowe)','Tteokbokki (torte di riso piccanti)']},
+ {kr:'삼겹살', cat:'kitchen', m:['Самгёпсаль (жареная свинина)','Samgyeopsal (grilled pork belly)','Самгьопсаль (смажена свинина)','Samgyeopsal (grillowany boczek)','Samgyeopsal (pancetta grigliata)']},
+ {kr:'치킨', cat:'kitchen', m:['Курица (жареная)','Fried chicken','Смажена курка','Smażony kurczak','Pollo fritto']},
+ {kr:'피자', cat:'kitchen', m:['Пицца','Pizza','Піца','Pizza','Pizza']},
+ {kr:'아이스크림', cat:'kitchen', m:['Мороженое','Ice cream','Морозиво','Lody','Gelato']},
+
+ {kr:'놀라다', cat:'emo', m:['Удивляться','To be surprised','Дивуватися','Być zaskoczonym','Sorprendersi']},
+ {kr:'부끄럽다', cat:'emo', m:['Смущаться / стесняться','To be shy / embarrassed','Соромитися','Wstydzić się','Vergognarsi']},
+ {kr:'자랑스럽다', cat:'emo', m:['Гордиться','To be proud','Пишатися','Być dumnym','Essere orgoglioso']},
+ {kr:'외롭다', cat:'emo', m:['Чувствовать одиночество','To be lonely','Почуватися самотнім','Czuć się samotnym','Sentirsi solo']},
+ {kr:'편안하다', cat:'emo', m:['Чувствовать себя комфортно','To feel comfortable','Почуватися комфортно','Czuć się komfortowo','Sentirsi a proprio agio']},
+ {kr:'답답하다', cat:'emo', m:['Чувствовать раздражение / духоту','To feel frustrated / stuffy','Відчувати роздратування','Czuć się sfrustrowanym','Sentirsi frustrato']},
+ {kr:'신나다', cat:'emo', m:['Быть в восторге','To be excited','Бути в захваті','Być podekscytowanym','Essere entusiasta']},
+ {kr:'감동하다', cat:'emo', m:['Быть тронутым','To be moved / touched','Бути зворушеним','Być wzruszonym','Essere commosso']},
+
+ {kr:'지도', cat:'travel', m:['Карта','Map','Карта','Mapa','Mappa']},
+ {kr:'관광지', cat:'travel', m:['Туристическое место','Tourist spot','Туристичне місце','Miejsce turystyczne','Luogo turistico']},
+ {kr:'예약', cat:'travel', m:['Бронирование','Reservation','Бронювання','Rezerwacja','Prenotazione']},
+ {kr:'짐', cat:'travel', m:['Багаж','Luggage','Багаж','Bagaż','Bagaglio']},
+ {kr:'환전', cat:'travel', m:['Обмен валюты','Currency exchange','Обмін валюти','Wymiana walut','Cambio valuta']},
+ {kr:'비자', cat:'travel', m:['Виза','Visa','Віза','Wiza','Visto']},
+ {kr:'입국', cat:'travel', m:['Въезд в страну','Entry (immigration)','В\'їзд у країну','Wjazd do kraju','Ingresso nel paese']},
+ {kr:'출국', cat:'travel', m:['Выезд из страны','Departure (immigration)','Виїзд із країни','Wyjazd z kraju','Uscita dal paese']},
+ {kr:'관광 안내소', cat:'travel', m:['Туристический информационный центр','Tourist information center','Туристичний інформаційний центр','Centrum informacji turystycznej','Ufficio informazioni turistiche']},
+ {kr:'기념품', cat:'travel', m:['Сувенир','Souvenir','Сувенір','Pamiątka','Souvenir']},
+
+ {kr:'몇 시에 만나요?', cat:'quest', m:['Во сколько встретимся?','What time shall we meet?','О котрій зустрінемось?','O której się spotkamy?','A che ora ci vediamo?']},
+ {kr:'같이 갈까요?', cat:'quest', m:['Пойдём вместе?','Shall we go together?','Підемо разом?','Pójdziemy razem?','Andiamo insieme?']},
+ {kr:'괜찮아요?', cat:'quest', m:['Всё в порядке? / Ты в порядке?','Are you okay?','Все гаразд? / Ти в порядку?','Wszystko w porządku?','Stai bene?']},
+ {kr:'정말이에요?', cat:'quest', m:['Это правда?','Really?','Це правда?','Naprawdę?','Davvero?']},
+ {kr:'뭐 하고 있어요?', cat:'quest', m:['Что ты делаешь?','What are you doing?','Що ти робиш?','Co robisz?','Cosa stai facendo?']},
+ {kr:'다시 말해 주세요', cat:'quest', m:['Повторите, пожалуйста','Please say that again','Повторіть, будь ласка','Proszę powtórzyć','Può ripetere, per favore?']},
+ {kr:'이거 해도 돼요?', cat:'quest', m:['Можно это сделать?','May I do this?','Можна це зробити?','Czy mogę to zrobić?','Posso farlo?']},
+ {kr:'몇 개 있어요?', cat:'quest', m:['Сколько штук есть?','How many are there?','Скільки штук є?','Ile sztuk jest?','Quanti ce ne sono?']},
+ {kr:'어느 것이 좋아요?', cat:'quest', m:['Какой из них лучше?','Which one is better?','Який з них кращий?','Który jest lepszy?','Quale è meglio?']},
+ {kr:'시간이 있어요?', cat:'quest', m:['У тебя есть время?','Do you have time?','У тебе є час?','Masz czas?','Hai tempo?']},
+
+ {kr:'음악', cat:'hobby', m:['Музыка','Music','Музика','Muzyka','Musica']},
+ {kr:'영화', cat:'hobby', m:['Кино','Movie','Кіно','Film','Film']},
+ {kr:'그림', cat:'hobby', m:['Рисование / картина','Painting','Малювання / картина','Malarstwo / obraz','Pittura / disegno']},
+ {kr:'노래', cat:'hobby', m:['Песня','Song','Пісня','Piosenka','Canzone']},
+ {kr:'춤', cat:'hobby', m:['Танец','Dance','Танець','Taniec','Ballo']},
+ {kr:'독서', cat:'hobby', m:['Чтение','Reading','Читання','Czytanie','Lettura']},
+ {kr:'게임', cat:'hobby', m:['Игра (видеоигра)','Game (video game)','Гра (відеогра)','Gra (wideo)','Videogioco']},
+ {kr:'사진', cat:'hobby', m:['Фотография','Photography','Фотографія','Fotografia','Fotografia']},
+ {kr:'요리', cat:'hobby', m:['Кулинария','Cooking','Кулінарія','Gotowanie','Cucina (hobby)']},
+ {kr:'여행', cat:'hobby', m:['Путешествия','Travel','Подорожі','Podróże','Viaggi']},
+ {kr:'그리다', cat:'hobby', m:['Рисовать','To draw','Малювати','Rysować','Disegnare']},
+ {kr:'노래하다', cat:'hobby', m:['Петь','To sing','Співати','Śpiewać','Cantare']},
+ {kr:'춤추다', cat:'hobby', m:['Танцевать','To dance','Танцювати','Tańczyć','Ballare']},
+ {kr:'게임하다', cat:'hobby', m:['Играть в игры','To play games','Грати в ігри','Grać w gry','Giocare ai videogiochi']},
+ {kr:'취미', cat:'hobby', m:['Хобби','Hobby','Хобі','Hobby','Hobby']},
+
+ {kr:'왼쪽', cat:'dir', m:['Слева','Left','Ліворуч','Lewo','Sinistra']},
+ {kr:'오른쪽', cat:'dir', m:['Справа','Right','Праворуч','Prawo','Destra']},
+ {kr:'앞', cat:'dir', m:['Впереди','Front','Попереду','Przód','Davanti']},
+ {kr:'뒤', cat:'dir', m:['Сзади','Back','Позаду','Tył','Dietro']},
+ {kr:'위', cat:'dir', m:['Наверху','Up','Вгорі','Góra','Sopra']},
+ {kr:'아래', cat:'dir', m:['Внизу','Down','Внизу','Dół','Sotto']},
+ {kr:'안', cat:'dir', m:['Внутри','Inside','Всередині','Wewnątrz','Dentro']},
+ {kr:'밖', cat:'dir', m:['Снаружи','Outside','Зовні','Na zewnątrz','Fuori']},
+ {kr:'옆', cat:'dir', m:['Рядом / сбоку','Beside','Поруч / збоку','Obok','Accanto']},
+ {kr:'똑바로 가세요', cat:'dir', m:['Идите прямо','Go straight','Ідіть прямо','Idź prosto','Vai dritto']}
+];
+
+/* ===================== APP STATE ===================== */
+var currentView = 'home';
+var currentMode = 'read';
+var practiceLevel = 1;
+var unlockedLevel = 1;
+var levelStats = {};
+var mistakes = [];
+var reviewMode = false;
+var streak = 0, bestStreak = 0;
+var sessionCorrect = 0, sessionSolved = 0;
+var curChar = null;
+
+var STORE_KEY = 'hangul-trainer-v1';
+function saveProgress(){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      practiceLevel:practiceLevel, unlockedLevel:unlockedLevel, levelStats:levelStats,
+      mistakes:mistakes, bestStreak:bestStreak, sessionCorrect:sessionCorrect, sessionSolved:sessionSolved
+    }));
+  }catch(e){}
+}
+function loadProgress(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return;
+    var d = JSON.parse(raw);
+    practiceLevel = d.practiceLevel||1; unlockedLevel = d.unlockedLevel||1;
+    levelStats = d.levelStats||{}; mistakes = d.mistakes||[];
+    bestStreak = d.bestStreak||0; sessionCorrect = d.sessionCorrect||0; sessionSolved = d.sessionSolved||0;
+  }catch(e){}
+}
+function resetProgress(){
+  if(!confirm(tr(UI.confirm_reset))) return;
+  practiceLevel=1; unlockedLevel=1; levelStats={}; mistakes=[]; streak=0; bestStreak=0; sessionCorrect=0; sessionSolved=0;
+  saveProgress(); nextQuestion(); renderRoadmap(); updateStatsUI(); updateHomeStats();
+}
+
+/* ===================== POOL / LEVEL LOGIC ===================== */
+function pool(){
+  var arr = [];
+  for(var i=0;i<practiceLevel;i++){ arr = arr.concat(LEVELS[i].chars); }
+  return arr;
+}
+function activePool(){ return (reviewMode && mistakes.length) ? mistakes.slice() : pool(); }
+function pickChar(){
+  var p = activePool();
+  if(!p.length) p = pool();
+  return p[Math.floor(Math.random()*p.length)];
+}
+function levelDone(n){
+  var s = levelStats[n];
+  return !!(s && s.attempts>=12 && (s.correct/s.attempts)>=0.8);
+}
+function maybeUnlockNext(){
+  if(practiceLevel===unlockedLevel && unlockedLevel<LEVELS.length && levelDone(practiceLevel)){
+    unlockedLevel++;
+    showToast(tr(UI.toast_unlock)+' '+unlockedLevel+' '+tr(UI.toast_unlocked_suffix));
+    saveProgress();
+  }
+}
+function setLevel(n){
+  if(n>unlockedLevel) return;
+  practiceLevel = n; reviewMode = false;
+  renderRoadmap(); nextQuestion();
+}
+function startReview(){
+  if(!mistakes.length){ showToast(tr(UI.toast_no_mistakes)); return; }
+  reviewMode = true; nextQuestion();
+}
+
+/* ===================== VOICE (prefer best available system voice) ===================== */
+var cachedVoices = [];
+function refreshVoices(){ try{ cachedVoices = window.speechSynthesis.getVoices()||[]; }catch(e){} }
+if('speechSynthesis' in window){
+  refreshVoices();
+  window.speechSynthesis.onvoiceschanged = refreshVoices;
+}
+function pickBestVoice(lang){
+  if(!cachedVoices.length) refreshVoices();
+  var base = lang.split('-')[0];
+  var candidates = cachedVoices.filter(function(v){ return v.lang===lang || v.lang.indexOf(base)===0; });
+  if(!candidates.length) return null;
+  var preferred = candidates.filter(function(v){ return /google|neural|natural|enhanced|premium|online/i.test(v.name); });
+  return (preferred[0] || candidates[0]);
+}
+function speak(text){
+  try{
+    if(!('speechSynthesis' in window)) return false;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR';
+    var voice = pickBestVoice('ko-KR');
+    if(voice) u.voice = voice;
+    u.rate = videoState.playing ? videoState.rate : 0.85;
+    window.speechSynthesis.speak(u);
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ===================== TRAINER CORE ===================== */
+function setMode(m){
+  currentMode = m;
+  document.querySelectorAll('#view-trainer .mode-switch .tab-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.mode===m); });
+  nextQuestion();
+}
+function buildDistractors(correct, count){
+  var levelPool = pool().filter(function(c){ return c!==correct; });
+  var uniq = [];
+  levelPool.forEach(function(c){ if(uniq.indexOf(c)===-1) uniq.push(c); });
+  for(var i=uniq.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=uniq[i]; uniq[i]=uniq[j]; uniq[j]=t; }
+  var out = uniq.slice(0, count);
+  while(out.length<count){
+    var keys = Object.keys(ROMAN.lat);
+    var rc = keys[Math.floor(Math.random()*keys.length)];
+    if(rc!==correct && out.indexOf(rc)===-1) out.push(rc);
+  }
+  return out;
+}
+function charMeaning(ch){
+  if(WORD_MEANINGS[ch]) return tr(WORD_MEANINGS[ch]);
+  return romanFor(ch);
+}
+function nextQuestion(){
+  document.getElementById('feedback').textContent=''; document.getElementById('feedback').className='feedback';
+  var lv = LEVELS[practiceLevel-1];
+  document.getElementById('level-caption').textContent = tr(UI.trainer_title)+' — '+tr(lv.label);
+  var hintKey = currentMode==='read' ? UI.hint_read : (currentMode==='write' ? UI.hint_write : UI.hint_listen);
+  document.getElementById('q-hint').textContent = tr(hintKey) + (reviewMode ? tr(UI.hint_review) : tr(lv.label));
+  curChar = pickChar();
+  var target = document.getElementById('q-target');
+  var isWord = curChar.length>1;
+
+  if(currentMode==='read'){
+    target.innerHTML = isWord ? '<div class="target-word kr">'+curChar+'</div>' : '<div class="target-jamo kr">'+curChar+'</div>';
+    renderChoices('roman');
+  } else if(currentMode==='write'){
+    target.innerHTML = '<div class="target-roman">'+charMeaning(curChar)+'</div>';
+    renderChoices('kr');
+  } else {
+    target.innerHTML = '<button class="speaker-tap" onclick="replayListen()">🔊</button><p class="section-sub" style="margin-top:12px;">'+tr(UI.tap_to_listen)+'</p>';
+    renderChoices('kr');
+    setTimeout(replayListen, 350);
+  }
+}
+function replayListen(){ if(curChar){ speak(curChar); } }
+function renderChoices(kind){
+  var row = document.getElementById('choice-row');
+  var distractors = buildDistractors(curChar, 3);
+  var options = distractors.concat([curChar]);
+  for(var i=options.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=options[i]; options[i]=options[j]; options[j]=t; }
+  row.innerHTML = '';
+  options.forEach(function(opt){
+    var btn = document.createElement('button');
+    if(kind==='roman'){ btn.className = 'choice-btn roman'; btn.textContent = charMeaning(opt); }
+    else { btn.className = 'choice-btn kr'; btn.textContent = opt; }
+    btn.onclick = function(){ answer(opt, btn); };
+    row.appendChild(btn);
+  });
+}
+function answer(selected, btn){
+  var ok = (selected===curChar);
+  Array.prototype.forEach.call(document.getElementById('choice-row').children, function(b){ b.disabled = true; });
+  markChoiceButtons(btn);
+  var fb = document.getElementById('feedback');
+  if(ok){ fb.textContent = tr(UI.fb_correct); fb.className = 'feedback ok'; }
+  else{ fb.textContent = tr(UI.fb_incorrect)+' '+curChar+' ('+charMeaning(curChar)+')'; fb.className='feedback err'; }
+  registerAnswer(ok);
+  setTimeout(nextQuestion, ok?650:1700);
+}
+function markChoiceButtons(clickedBtn){
+  Array.prototype.forEach.call(document.getElementById('choice-row').children, function(b){
+    var val = b.textContent;
+    var isCorrectVal = (val===curChar) || (val===charMeaning(curChar));
+    if(isCorrectVal) b.classList.add('correct');
+    else if(b===clickedBtn) b.classList.add('wrong');
+  });
+}
+function registerAnswer(ok){
+  sessionSolved++;
+  if(ok) sessionCorrect++;
+  streak = ok ? streak+1 : 0;
+  if(streak>bestStreak) bestStreak = streak;
+  if(!levelStats[practiceLevel]) levelStats[practiceLevel] = {attempts:0, correct:0};
+  levelStats[practiceLevel].attempts++;
+  if(ok) levelStats[practiceLevel].correct++;
+  if(!ok){ if(mistakes.indexOf(curChar)===-1) mistakes.push(curChar); }
+  else if(reviewMode){ var idx = mistakes.indexOf(curChar); if(idx>-1) mistakes.splice(idx,1); }
+  updateStatsUI();
+  maybeUnlockNext();
+  saveProgress();
+}
+function updateStatsUI(){
+  document.getElementById('stat-streak').textContent = streak;
+  document.getElementById('stat-best').textContent = bestStreak;
+  var s = levelStats[practiceLevel];
+  document.getElementById('stat-acc').textContent = (s && s.attempts) ? Math.round(s.correct/s.attempts*100)+'%' : '—';
+  document.getElementById('mistake-count').textContent = mistakes.length;
+  updateHomeStats();
+}
+function updateHomeStats(){
+  document.getElementById('home-unlocked').textContent = unlockedLevel;
+  document.getElementById('home-streak').textContent = bestStreak;
+  document.getElementById('home-solved').textContent = sessionSolved;
+}
+
+/* ===================== ROADMAP ===================== */
+function renderRoadmap(){
+  var nodes = document.getElementById('roadmap-nodes');
+  var labels = document.getElementById('roadmap-labels');
+  nodes.innerHTML = ''; labels.innerHTML = '';
+  LEVELS.forEach(function(lv, i){
+    var n = i+1;
+    var state = n>unlockedLevel ? 'locked' : (n===practiceLevel ? 'current' : (levelDone(n) ? 'done' : ''));
+    var btn = document.createElement('button');
+    btn.className = 'rnode '+state;
+    var stars = levelDone(n) ? '★★★' : (levelStats[n] ? '★' : '');
+    btn.innerHTML = '<div class="dot">'+n+'</div><div class="stars">'+stars+'</div>';
+    btn.title = tr(lv.label);
+    btn.onclick = function(){ setLevel(n); };
+    nodes.appendChild(btn);
+    var lab = document.createElement('span');
+    lab.textContent = tr(lv.label);
+    labels.appendChild(lab);
+  });
+  var pct = ((practiceLevel-1)/(LEVELS.length-1))*100;
+  document.getElementById('roadmap-fill').style.width = pct+'%';
+}
+
+/* ===================== TOAST / NAV ===================== */
+function showToast(text){
+  var t = document.getElementById('toast');
+  t.textContent = text; t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+function goView(v){
+  currentView = v;
+  document.querySelectorAll('.view').forEach(function(el){ el.classList.remove('active'); });
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('#nav-tabs .tab-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.view===v); });
+  if(v==='games'){ hideAllGames(); }
+  if(v==='trainer'){ renderRoadmap(); nextQuestion(); }
+  if(v==='video'){ videoStopIfNot(); videoRenderCats(); videoShow(); }
+  else{ videoPause(); }
+  updateHomeStats();
+  window.scrollTo(0,0);
+}
+function hideAllGames(){
+  ['game-memory','game-speed','game-builder'].forEach(function(id){ document.getElementById(id).classList.add('hidden'); });
+  document.getElementById('games-grid').style.display='';
+}
+function showGame(id){
+  document.getElementById('games-grid').style.display='none';
+  hideAllGames();
+  document.getElementById(id).classList.remove('hidden');
+}
+
+/* ===================== LEARNED POOL FOR GAMES ===================== */
+function learnedPool(){
+  var arr = [];
+  for(var i=0;i<unlockedLevel;i++){ arr = arr.concat(LEVELS[i].chars); }
+  var uniq = [];
+  arr.forEach(function(c){ if(uniq.indexOf(c)===-1) uniq.push(c); });
+  return uniq;
+}
+function shuffleArr(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+/* ===================== GAME 1: MEMORY ===================== */
+var mem = {cards:[], flipped:[], matched:0, moves:0, lock:false};
+function startMemoryGame(){
+  var p = learnedPool();
+  if(p.length<4){ showToast(tr(UI.need_more)); return; }
+  var n = Math.min(6, p.length);
+  var picked = shuffleArr(p.slice()).slice(0, n);
+  var cards = [];
+  picked.forEach(function(ch, idx){
+    cards.push({pair:idx, face:ch, kind:'kr'});
+    cards.push({pair:idx, face:charMeaning(ch), kind:'roman'});
+  });
+  mem.cards = shuffleArr(cards);
+  mem.flipped = []; mem.matched = 0; mem.moves = 0; mem.lock = false;
+  document.getElementById('mem-total').textContent = n;
+  document.getElementById('mem-moves').textContent = 0;
+  document.getElementById('mem-found').textContent = 0;
+  renderMemGrid();
+  showGame('game-memory');
+}
+function renderMemGrid(){
+  var grid = document.getElementById('mem-grid');
+  grid.innerHTML = '';
+  mem.cards.forEach(function(c, i){
+    var b = document.createElement('button');
+    b.className = 'mem-card hidden-face '+(c.kind==='kr'?'kr':'');
+    b.dataset.idx = i;
+    b.onclick = function(){ flipMemCard(i); };
+    grid.appendChild(b);
+  });
+}
+function flipMemCard(i){
+  if(mem.lock) return;
+  var card = mem.cards[i];
+  if(card.matched || mem.flipped.indexOf(i)>-1) return;
+  var el = document.querySelectorAll('#mem-grid .mem-card')[i];
+  el.classList.remove('hidden-face');
+  el.textContent = card.face;
+  mem.flipped.push(i);
+  if(mem.flipped.length===2){
+    mem.moves++;
+    document.getElementById('mem-moves').textContent = mem.moves;
+    mem.lock = true;
+    var a = mem.cards[mem.flipped[0]], b = mem.cards[mem.flipped[1]];
+    var els = document.querySelectorAll('#mem-grid .mem-card');
+    if(a.pair===b.pair){
+      a.matched = true; b.matched = true;
+      els[mem.flipped[0]].classList.add('matched');
+      els[mem.flipped[1]].classList.add('matched');
+      mem.matched++;
+      document.getElementById('mem-found').textContent = mem.matched;
+      mem.flipped = []; mem.lock = false;
+      if(mem.matched===mem.cards.length/2){
+        setTimeout(function(){ showToast(tr(UI.mem_done)+' '+mem.moves); }, 300);
+      }
+    } else {
+      els[mem.flipped[0]].classList.add('wrong-flash');
+      els[mem.flipped[1]].classList.add('wrong-flash');
+      setTimeout(function(){
+        els[mem.flipped[0]].classList.add('hidden-face');
+        els[mem.flipped[1]].classList.add('hidden-face');
+        els[mem.flipped[0]].classList.remove('wrong-flash');
+        els[mem.flipped[1]].classList.remove('wrong-flash');
+        els[mem.flipped[0]].textContent = '';
+        els[mem.flipped[1]].textContent = '';
+        mem.flipped = []; mem.lock = false;
+      }, 850);
+    }
+  }
+}
+
+/* ===================== GAME 2: SPEED QUIZ ===================== */
+var sq = {score:0, time:60, timer:null, target:null, best:0};
+function startSpeedGame(){
+  var p = learnedPool();
+  if(p.length<4){ showToast(tr(UI.need_more)); return; }
+  sq.score = 0; sq.time = 60;
+  try{ sq.best = parseInt(localStorage.getItem('hangul-speed-best')||'0'); }catch(e){ sq.best = 0; }
+  document.getElementById('sq-score').textContent = 0;
+  document.getElementById('sq-time').textContent = sq.time;
+  document.getElementById('sq-best').textContent = sq.best;
+  document.getElementById('sq-result').classList.add('hidden');
+  document.getElementById('sq-target').parentElement.style.display='';
+  showGame('game-speed');
+  sqNextQuestion();
+  if(sq.timer) clearInterval(sq.timer);
+  sq.timer = setInterval(function(){
+    sq.time--;
+    document.getElementById('sq-time').textContent = sq.time;
+    if(sq.time<=0) endSpeedGame();
+  }, 1000);
+}
+function sqNextQuestion(){
+  var p = learnedPool();
+  sq.target = p[Math.floor(Math.random()*p.length)];
+  document.getElementById('sq-target').textContent = sq.target;
+  var distractors = p.filter(function(c){ return c!==sq.target; });
+  distractors = shuffleArr(distractors).slice(0,3);
+  var options = shuffleArr(distractors.concat([sq.target]));
+  var row = document.getElementById('sq-choices');
+  row.innerHTML = '';
+  options.forEach(function(opt){
+    var b = document.createElement('button');
+    b.className = 'choice-btn roman';
+    b.textContent = charMeaning(opt);
+    b.onclick = function(){ sqAnswer(opt===sq.target); };
+    row.appendChild(b);
+  });
+}
+function sqAnswer(ok){
+  if(sq.time<=0) return;
+  if(ok) sq.score++;
+  document.getElementById('sq-score').textContent = sq.score;
+  sqNextQuestion();
+}
+function endSpeedGame(){
+  clearInterval(sq.timer);
+  document.getElementById('sq-target').parentElement.style.display='none';
+  if(sq.score>sq.best){ sq.best = sq.score; try{ localStorage.setItem('hangul-speed-best', String(sq.best)); }catch(e){} }
+  document.getElementById('sq-best').textContent = sq.best;
+  document.getElementById('sq-result').classList.remove('hidden');
+  document.getElementById('sq-result-text').textContent = tr(UI.speed_result)+' '+sq.score+(sq.score>=sq.best?' '+tr(UI.speed_record):'');
+}
+
+/* ===================== GAME 3: SYLLABLE BUILDER ===================== */
+var sb = {round:1, score:0, target:null, cho:null, jung:null};
+function startBuilderGame(){
+  sb.round = 1; sb.score = 0;
+  document.getElementById('sb-score').textContent = 0;
+  showGame('game-builder');
+  sbNextRound();
+}
+function sbNextRound(){
+  document.getElementById('sb-round').textContent = sb.round;
+  sb.cho = null; sb.jung = null;
+  var cho = BASIC_CHO[Math.floor(Math.random()*BASIC_CHO.length)];
+  var jung = BASIC_JUNG[Math.floor(Math.random()*BASIC_JUNG.length)];
+  sb.target = {cho:cho, jung:jung, syll:composeHangul(cho, jung, '')};
+  document.getElementById('sb-target-roman').textContent = romanFor(cho)+romanFor(jung);
+  document.getElementById('sb-preview').textContent = '?';
+  document.getElementById('sb-feedback').textContent = '';
+  document.getElementById('sb-feedback').className = 'feedback';
+  renderPalette('sb-cho-palette', BASIC_CHO, 'cho');
+  renderPalette('sb-jung-palette', BASIC_JUNG, 'jung');
+}
+function renderPalette(elId, arr, kind){
+  var el = document.getElementById(elId);
+  el.innerHTML = '';
+  arr.forEach(function(ch){
+    var b = document.createElement('button');
+    b.className = 'pal-btn kr';
+    b.textContent = ch;
+    b.onclick = function(){ sbPick(kind, ch, b); };
+    el.appendChild(b);
+  });
+}
+function sbPick(kind, ch, btn){
+  var parentId = kind==='cho' ? 'sb-cho-palette' : 'sb-jung-palette';
+  Array.prototype.forEach.call(document.getElementById(parentId).children, function(b){ b.classList.remove('chosen'); });
+  btn.classList.add('chosen');
+  if(kind==='cho') sb.cho = ch; else sb.jung = ch;
+  updateSbPreview();
+}
+function updateSbPreview(){
+  var prev = document.getElementById('sb-preview');
+  if(sb.cho && sb.jung){ prev.textContent = composeHangul(sb.cho, sb.jung, '') || '?'; }
+  else { prev.textContent = (sb.cho||'')+(sb.jung||'') || '?'; }
+}
+function sbSubmit(){
+  var fb = document.getElementById('sb-feedback');
+  if(!sb.cho || !sb.jung){ fb.textContent = tr(UI.builder_pick_both); fb.className='feedback err'; return; }
+  var ok = (sb.cho===sb.target.cho && sb.jung===sb.target.jung);
+  if(ok){ sb.score++; fb.textContent = tr(UI.builder_correct)+' '+sb.target.syll; fb.className='feedback ok'; }
+  else{ fb.textContent = tr(UI.builder_incorrect)+' '+sb.target.syll; fb.className='feedback err'; }
+  document.getElementById('sb-score').textContent = sb.score;
+  sb.round++;
+  if(sb.round>10){
+    setTimeout(function(){
+      fb.textContent = tr(UI.builder_finished)+' '+sb.score+' '+tr(UI.of10);
+      fb.className = 'feedback ok';
+    }, 900);
+  } else {
+    setTimeout(sbNextRound, 1100);
+  }
+}
+
+/* ===================== VIDEO / SLEEP-LEARNING PLAYER ===================== */
+var videoState = {idx:0, playing:false, timer:null, cat:'all', rate:0.85};
+var SPEED_MAP = {slow:0.65, normal:0.85, fast:1.05};
+function videoFiltered(){
+  if(videoState.cat==='all') return PHRASES;
+  return PHRASES.filter(function(p){ return p.cat===videoState.cat; });
+}
+function videoRenderCats(){
+  var wrap = document.getElementById('video-cats');
+  wrap.innerHTML = '';
+  var allBtn = document.createElement('button');
+  allBtn.className = 'video-cat-btn'+(videoState.cat==='all'?' active':'');
+  allBtn.textContent = tr(UI.cat_all)+' ('+PHRASES.length+')';
+  allBtn.onclick = function(){ videoSetCat('all'); };
+  wrap.appendChild(allBtn);
+  Object.keys(CAT_NAMES).forEach(function(key){
+    var count = PHRASES.filter(function(p){ return p.cat===key; }).length;
+    var b = document.createElement('button');
+    b.className = 'video-cat-btn'+(videoState.cat===key?' active':'');
+    b.textContent = tr(CAT_NAMES[key])+' ('+count+')';
+    b.onclick = function(){ videoSetCat(key); };
+    wrap.appendChild(b);
+  });
+}
+function videoSetCat(cat){
+  videoState.cat = cat; videoState.idx = 0;
+  videoRenderCats(); videoShow();
+}
+function videoShow(){
+  var list = videoFiltered();
+  if(!list.length) return;
+  if(videoState.idx>=list.length) videoState.idx = 0;
+  if(videoState.idx<0) videoState.idx = list.length-1;
+  var item = list[videoState.idx];
+  document.getElementById('video-kr').textContent = item.kr;
+  document.getElementById('video-meaning').textContent = tr(item.m);
+  document.getElementById('video-cat-tag').textContent = tr(CAT_NAMES[item.cat]);
+  document.getElementById('video-progress-tag').textContent = (videoState.idx+1)+' / '+list.length;
+  document.getElementById('video-progressbar-fill').style.width = (((videoState.idx+1)/list.length)*100)+'%';
+  if(videoState.playing) speak(item.kr);
+}
+function videoStopIfNot(){ if(!videoState.playing) return; }
+function videoToggle(){
+  videoState.playing = !videoState.playing;
+  document.getElementById('video-play-btn').textContent = videoState.playing ? '⏸' : '▶';
+  document.getElementById('video-wave').classList.toggle('paused', !videoState.playing);
+  if(videoState.playing){ videoShow(); videoScheduleNext(); }
+  else{ if(videoState.timer) clearTimeout(videoState.timer); try{ window.speechSynthesis.cancel(); }catch(e){} }
+}
+function videoPause(){
+  if(!videoState.playing) return;
+  videoState.playing = false;
+  var btn = document.getElementById('video-play-btn');
+  if(btn) btn.textContent = '▶';
+  var wave = document.getElementById('video-wave');
+  if(wave) wave.classList.add('paused');
+  if(videoState.timer) clearTimeout(videoState.timer);
+  try{ window.speechSynthesis.cancel(); }catch(e){}
+}
+function videoScheduleNext(){
+  if(videoState.timer) clearTimeout(videoState.timer);
+  var delayMs = Math.round(3200 / videoState.rate) + (document.getElementById('video-kr').textContent.length*90);
+  videoState.timer = setTimeout(function(){
+    if(!videoState.playing) return;
+    var list = videoFiltered();
+    videoState.idx++;
+    if(videoState.idx>=list.length){
+      if(document.getElementById('video-loop-check').checked){ videoState.idx = 0; }
+      else{ videoToggle(); return; }
+    }
+    videoShow();
+    videoScheduleNext();
+  }, delayMs);
+}
+function videoNext(){ var list=videoFiltered(); videoState.idx=(videoState.idx+1)%list.length; videoShow(); if(videoState.playing) videoScheduleNext(); }
+function videoPrev(){ var list=videoFiltered(); videoState.idx=(videoState.idx-1+list.length)%list.length; videoShow(); if(videoState.playing) videoScheduleNext(); }
+function videoSetSpeed(v){ videoState.rate = SPEED_MAP[v]||0.85; }
+
+/* ===================== I18N RENDER ===================== */
+function setLang(l){
+  currentLang = l;
+  try{ localStorage.setItem('hangul-lang', l); }catch(e){}
+  applyI18n();
+  renderRoadmap();
+  if(currentView==='trainer') nextQuestion();
+  if(currentView==='video'){ videoRenderCats(); videoShow(); }
+  updateStatsUI();
+}
+function applyI18n(){
+  document.documentElement.lang = currentLang;
+  // nav
+  document.getElementById('nav-tabs').innerHTML =
+    '<button class="tab-btn" data-view="home" onclick="goView(\'home\')">'+tr(UI.nav_home)+'</button>'+
+    '<button class="tab-btn" data-view="trainer" onclick="goView(\'trainer\')">'+tr(UI.nav_trainer)+'</button>'+
+    '<button class="tab-btn" data-view="games" onclick="goView(\'games\')">'+tr(UI.nav_games)+'</button>'+
+    '<button class="tab-btn" data-view="video" onclick="goView(\'video\')">'+tr(UI.nav_video)+'</button>';
+  document.querySelectorAll('#nav-tabs .tab-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.view===currentView); });
+  // lang switch
+  var ls = document.getElementById('lang-switch');
+  ls.innerHTML = '';
+  LANGS.forEach(function(l){
+    var b = document.createElement('button');
+    b.className = 'lang-btn'+(l===currentLang?' active':'');
+    b.textContent = LANG_NAMES[l];
+    b.onclick = function(){ setLang(l); };
+    ls.appendChild(b);
+  });
+  // simple text nodes
+  setT('t-hero-eyebrow', UI.hero_eyebrow);
+  document.getElementById('t-hero-title').innerHTML = trHeroTitle();
+  setT('t-hero-sub', UI.hero_sub);
+  setT('t-hero-cta1', UI.hero_cta1);
+  setT('t-hero-cta2', UI.hero_cta2);
+  setT('t-home-unlocked', UI.home_unlocked);
+  setT('t-home-streak', UI.home_streak);
+  setT('t-home-solved', UI.home_solved);
+  setT('t-home-note', UI.home_note);
+  setT('t-trainer-title', UI.trainer_title);
+  document.querySelector('[data-mode="read"]').textContent = tr(UI.mode_read);
+  document.querySelector('[data-mode="write"]').textContent = tr(UI.mode_write);
+  document.querySelector('[data-mode="listen"]').textContent = tr(UI.mode_listen);
+  document.querySelectorAll('#view-trainer .mode-switch .tab-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.mode===currentMode); });
+  setT('t-stat-streak', UI.stat_streak);
+  setT('t-stat-best', UI.stat_best);
+  setT('t-stat-acc', UI.stat_acc);
+  document.getElementById('mistake-badge-text').firstChild.textContent = tr(UI.mistake_label)+': ';
+  setT('t-btn-review', UI.btn_review);
+  setT('t-btn-reset', UI.btn_reset);
+  setT('t-games-title', UI.games_title);
+  setT('t-games-sub', UI.games_sub);
+  setT('t-game1-title', UI.game1_title); setT('t-game1-desc', UI.game1_desc); setT('t-game1-req', UI.game1_req);
+  setT('t-game2-title', UI.game2_title); setT('t-game2-desc', UI.game2_desc); setT('t-game2-req', UI.game2_req);
+  setT('t-game3-title', UI.game3_title); setT('t-game3-desc', UI.game3_desc); setT('t-game3-req', UI.game3_req);
+  setT('t-mem-title', UI.mem_title); setT('t-mem-moves', UI.mem_moves); setT('t-mem-found', UI.mem_found);
+  setT('t-back-games-1', UI.back_games); setT('t-back-games-2', UI.back_games); setT('t-back-games-3', UI.back_games);
+  setT('t-speed-title', UI.speed_title); setT('t-speed-time', UI.speed_time); setT('t-speed-score', UI.speed_score); setT('t-speed-best', UI.speed_best); setT('t-speed-again', UI.speed_again);
+  setT('t-builder-title', UI.builder_title); setT('t-builder-round', UI.builder_round); setT('t-builder-score', UI.builder_score);
+  setT('t-builder-hint', UI.builder_hint); setT('t-builder-cons', UI.builder_cons); setT('t-builder-vow', UI.builder_vow); setT('t-builder-check', UI.builder_check);
+  setT('t-video-title', UI.video_title); setT('t-video-sub', UI.video_sub); setT('t-video-loop', UI.video_loop); setT('t-video-note', UI.video_note);
+  setT('t-donate-title', UI.donate_title); setT('t-donate-desc', UI.donate_desc);
+  document.querySelectorAll('.copy-btn').forEach(function(b){ if(b.textContent!==tr(UI.donate_copied)) b.textContent = tr(UI.donate_copy); });
+  var speedSel = document.getElementById('video-speed-select');
+  if(speedSel){
+    speedSel.options[0].textContent = '0.65× '+({ru:'медленно',en:'slow',uk:'повільно',pl:'wolno',it:'lento'}[currentLang]);
+    speedSel.options[1].textContent = '0.85× '+({ru:'обычно',en:'normal',uk:'звичайно',pl:'normalnie',it:'normale'}[currentLang]);
+    speedSel.options[2].textContent = '1.05× '+({ru:'быстро',en:'fast',uk:'швидко',pl:'szybko',it:'veloce'}[currentLang]);
+  }
+}
+function setT(id, arr){ var el = document.getElementById(id); if(el) el.textContent = tr(arr); }
+function trHeroTitle(){
+  var t = {
+    ru:'Выучи <span class="kr">한글</span> — <span>корейский алфавит</span> — с нуля до слов',
+    en:'Learn <span class="kr">한글</span> — <span>the Korean alphabet</span> — from zero to words',
+    uk:'Вивчи <span class="kr">한글</span> — <span>корейський алфавіт</span> — з нуля до слів',
+    pl:'Naucz się <span class="kr">한글</span> — <span>koreańskiego alfabetu</span> — od zera do słów',
+    it:'Impara <span class="kr">한글</span> — <span>l\'alfabeto coreano</span> — da zero alle parole'
+  };
+  return t[currentLang]||t.ru;
+}
+
+/* ===================== DONATE COPY ===================== */
+document.addEventListener('click', function(e){
+  var btn = e.target.closest && e.target.closest('[data-copy]');
+  if(!btn) return;
+  var text = btn.getAttribute('data-copy');
+  function done(){ btn.textContent=tr(UI.donate_copied); setTimeout(function(){ btn.textContent=tr(UI.donate_copy); }, 1500); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(done); }
+  else { done(); }
+});
+
+/* ===================== INIT ===================== */
+loadProgress();
+applyI18n();
+renderRoadmap();
+updateStatsUI();
+videoRenderCats();
+goView('home');
+</script>
+</body>
+</html>
